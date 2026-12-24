@@ -21,6 +21,11 @@ public partial class Board : Node2D
         Rows = level.Rows;
         Cols = level.Columns;
         
+        foreach (var tilesValue in Tiles.Values)
+        {
+            tilesValue.QueueFree();
+        }
+        
         Tiles = new Dictionary<CellPosition, Cell>();
         var emptyTiles = level.EmptyTiles;
 

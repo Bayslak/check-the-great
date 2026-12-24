@@ -39,6 +39,7 @@ public partial class GameManager : Node
         base._ExitTree();
 
         _endGamePanel.RestartRequested -= HandleRestartRequested;
+        _endGamePanel.RestartRequested -= HandleRestartRequested;
     }
 
     private void ChangeGameState(GameState newState) 
@@ -162,7 +163,6 @@ public partial class GameManager : Node
 
     private void EndTheGame(GameOutcome gameOutcome)
     {
-        _turnManager.Disable();
         _endGamePanel.ShowEndGameLabel(gameOutcome);
     }
 
