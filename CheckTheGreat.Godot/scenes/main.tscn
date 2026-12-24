@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bnhtgedytuapf" path="res://scripts/GameManager.cs" id="1_dp3eg"]
 [ext_resource type="PackedScene" uid="uid://birydr8jf1hmp" path="res://scenes/board.tscn" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://djbi8v2kfdmsw" path="res://scripts/BoardManager.cs" id="1_sugp2"]
+[ext_resource type="PackedScene" uid="uid://dpu6paejv2s33" path="res://scenes/end_game_panel.tscn" id="1_yc10j"]
 [ext_resource type="Script" uid="uid://c3q0horgptqao" path="res://scripts/PieceManager.cs" id="3_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://5obof4nggwsk" path="res://scenes/piece.tscn" id="4_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://cvi8aa6x77e65" path="res://assets/dark_pawn.png" id="5_tefeu"]
@@ -23,11 +24,12 @@
 
 [node name="main" type="Node2D" unique_id=520177350]
 
-[node name="game_manager" type="Node" parent="." unique_id=862210037 node_paths=PackedStringArray("_boardManager", "_pieceManager", "_turnManager", "_playerPiecePlacer")]
+[node name="game_manager" type="Node" parent="." unique_id=862210037 node_paths=PackedStringArray("_boardManager", "_pieceManager", "_turnManager", "_endGamePanel", "_playerPiecePlacer")]
 script = ExtResource("1_dp3eg")
 _boardManager = NodePath("../board_manager")
 _pieceManager = NodePath("../piece_manager")
 _turnManager = NodePath("../turn_manager")
+_endGamePanel = NodePath("../end_game_panel")
 _playerPiecePlacer = NodePath("../player_piece_placer")
 
 [node name="board_manager" type="Node2D" parent="." unique_id=505502747 node_paths=PackedStringArray("PieceManager")]
@@ -60,6 +62,8 @@ script = ExtResource("18_0ld40")
 _gameManager = NodePath("../game_manager")
 _boardManager = NodePath("../board_manager")
 _pieceManager = NodePath("../piece_manager")
+
+[node name="end_game_panel" parent="." unique_id=838966763 instance=ExtResource("1_yc10j")]
 
 [node name="camera" type="Camera2D" parent="." unique_id=1919428505]
 zoom = Vector2(1.5, 1.5)

@@ -13,6 +13,7 @@ public partial class GameManager : Node
     [Export] private BoardManager _boardManager;
     [Export] private PieceManager _pieceManager;
     [Export] private TurnManager _turnManager;
+    [Export] private EndGamePanel _endGamePanel;
 
     public Action<GameState> GameStateChanged;
     public GameState CurrentGameState;
@@ -26,8 +27,17 @@ public partial class GameManager : Node
     
     public override void _Ready()
     {
+        _endGamePanel.RestartRequested += HandleRestartRequested;
+        
         CurrentGameState = GameState.Initialization;
         EnterState(CurrentGameState);
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        _endGamePanel.RestartRequested -= HandleRestartRequested;
     }
 
     private void ChangeGameState(GameState newState)
@@ -90,7 +100,8 @@ public partial class GameManager : Node
             WhiteController: ControllerType.Human,
             BlackController: ControllerType.Cpu);
         
-        var rules = new GameRules();
+        // Added 1 move just to test the end
+        var rules = new GameRules(1);
         
         Match = new MatchController(
             gameState,
@@ -117,7 +128,7 @@ public partial class GameManager : Node
     public void UseMoveResult(MoveResult moveResult)
     {
         var fromPosition = new CellPosition(moveResult.Move.From.X + 1, moveResult.Move.From.Y + 1);
-        var toPosition =  new CellPosition(moveResult.Move.To.X + 1, moveResult.Move.To.Y + 1);
+        var toPosition = new CellPosition(moveResult.Move.To.X + 1, moveResult.Move.To.Y + 1);
 
         switch (moveResult.Move.Mode)
         {
@@ -132,15 +143,28 @@ public partial class GameManager : Node
                 GD.PrintErr($"Unknown move mode: {moveResult.Move.Mode}. Rotty didn't implemented it.");
                 break;
         }
-        
+
         // Check game outcome now?
         var gameOutcome = Match.GetOutcome();
 
         if (gameOutcome is not GameOutcome.Ongoing)
         {
-            GD.Print("The game is finished probably.");
+            EndTheGame(gameOutcome);
         }
-        
-        _turnManager.AdvanceTurn();
+        else
+        {
+            _turnManager.AdvanceTurn();
+        }
+    }
+
+    private void EndTheGame(GameOutcome gameOutcome)
+    {
+        _turnManager.Disable();
+        _endGamePanel.ShowEndGameLabel(gameOutcome);
+    }
+
+    private void HandleRestartRequested()
+    {
+        EnterState(GameState.Initialization);
     }
 }

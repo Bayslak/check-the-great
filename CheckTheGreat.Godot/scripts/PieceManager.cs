@@ -103,6 +103,16 @@ public partial class PieceManager : Node
 
     public void InitializePieces(Level level)
     {
+        if (Pieces.Count != 0)
+        {
+            foreach (var keyValuePair in Pieces)
+            {
+                keyValuePair.Value.QueueFree();
+            }
+            
+            Pieces.Clear();
+        }
+        
         foreach (var enemyInitialization in level.Enemies)
         {
             SpawnPawn(enemyInitialization.Id, enemyInitialization.StartingPosition, enemyInitialization.PieceType, PieceHouse.Dark);

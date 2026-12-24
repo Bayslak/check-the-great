@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dpu6paejv2s33"]
+
+[ext_resource type="Script" uid="uid://d01le4s8hegs5" path="res://scripts/EndGamePanel.cs" id="1_vxhgq"]
+
+[node name="end_game_panel" type="Node2D" unique_id=838966763 node_paths=PackedStringArray("_endGameLabel", "_restartButton")]
+script = ExtResource("1_vxhgq")
+_endGameLabel = NodePath("CanvasLayer/HBoxContainer/end_game_label")
+_restartButton = NodePath("CanvasLayer/HBoxContainer/restart_btn")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=891330386]
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=1779712434]
+offset_left = 192.0
+offset_top = 10.0
+offset_right = 445.0
+offset_bottom = 50.0
+
+[node name="end_game_label" type="Label" parent="CanvasLayer/HBoxContainer" unique_id=2100116251]
+layout_mode = 2
+text = "This is the end_game_label"
+
+[node name="restart_btn" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=1934805396]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Restart"
