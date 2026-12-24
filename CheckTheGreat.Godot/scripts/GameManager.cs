@@ -39,7 +39,7 @@ public partial class GameManager : Node
         base._ExitTree();
 
         _endGamePanel.RestartRequested -= HandleRestartRequested;
-        _endGamePanel.RestartRequested -= HandleRestartRequested;
+        _pieceManager.PiecesInitialized -= HandlePiecesInitialized;
     }
 
     private void ChangeGameState(GameState newState) 
@@ -168,6 +168,6 @@ public partial class GameManager : Node
 
     private void HandleRestartRequested()
     {
-        EnterState(GameState.Initialization);
+        ChangeGameState(GameState.Initialization);
     }
 }
