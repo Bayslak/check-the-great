@@ -106,8 +106,7 @@ public partial class GameManager : Node
             WhiteController: ControllerType.Human,
             BlackController: ControllerType.Cpu);
         
-        // Added 1 move just to test the end
-        var rules = new GameRules(1);
+        var rules = new GameRules();
         
         Match = new MatchController(
             gameState,
