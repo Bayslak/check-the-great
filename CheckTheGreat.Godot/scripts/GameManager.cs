@@ -28,6 +28,7 @@ public partial class GameManager : Node
     public override void _Ready()
     {
         _endGamePanel.RestartRequested += HandleRestartRequested;
+        _pieceManager.PiecesInitialized += HandlePiecesInitialized;
         
         CurrentGameState = GameState.Initialization;
         EnterState(CurrentGameState);
@@ -40,7 +41,7 @@ public partial class GameManager : Node
         _endGamePanel.RestartRequested -= HandleRestartRequested;
     }
 
-    private void ChangeGameState(GameState newState)
+    private void ChangeGameState(GameState newState) 
     {
         if (newState == CurrentGameState) return;
         
@@ -66,6 +67,10 @@ public partial class GameManager : Node
                 break;
             case GameState.Level:
                 _turnManager.Enable(this, _boardManager, _pieceManager);
+                break;
+            case GameState.GameOver:
+                var gameOutcome = Match.GetOutcome();
+                EndTheGame(gameOutcome);
                 break;
         }
         
@@ -116,8 +121,6 @@ public partial class GameManager : Node
         
         _boardManager.InitializeBoard(_currentLevel);
         //_pieceManager.InitializePieces(level);
-        
-        _pieceManager.PiecesInitialized += HandlePiecesInitialized;
     }
 
     public void PlayerPiecePlacerDisabled()
@@ -149,7 +152,7 @@ public partial class GameManager : Node
 
         if (gameOutcome is not GameOutcome.Ongoing)
         {
-            EndTheGame(gameOutcome);
+            ChangeGameState(GameState.GameOver);
         }
         else
         {

@@ -4,5 +4,6 @@ public enum GameState
 {
     Initialization,
     PiecesPlacement,
-    Level
+    Level,
+    GameOver
 }

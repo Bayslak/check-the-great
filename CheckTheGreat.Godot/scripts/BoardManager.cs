@@ -30,11 +30,15 @@ public partial class BoardManager : Node2D
         
         PositionBoardManager(level);
 
-        var boardSpawned = _boardPrefab.Instantiate<Board>();
-        AddChild(boardSpawned);
+        if (Board == null)
+        {
+            var boardSpawned = _boardPrefab.Instantiate<Board>();
+            AddChild(boardSpawned);
         
-        Board = boardSpawned;
-        _ = Board.InitializeBoard(level, this);
+            Board = boardSpawned;
+        }
+        
+        _ = Board?.InitializeBoard(level, this);
         
         BoardReady?.Invoke();
     }

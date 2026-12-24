@@ -96,6 +96,9 @@ public partial class TurnManager : Node2D
         _gameManager = gameManager;
         _boardManager = boardManager;
         _pieceManager = pieceManager;
+        
+        _selectedPiece = null;
+        _possibleMoves.Clear();
     }
 
     public void Disable()
