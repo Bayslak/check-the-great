@@ -132,7 +132,15 @@ public partial class GameManager : Node
                 GD.PrintErr($"Unknown move mode: {moveResult.Move.Mode}. Rotty didn't implemented it.");
                 break;
         }
+        
+        // Check game outcome now?
+        var gameOutcome = Match.GetOutcome();
 
+        if (gameOutcome is not GameOutcome.Ongoing)
+        {
+            GD.Print("The game is finished probably.");
+        }
+        
         _turnManager.AdvanceTurn();
     }
 }

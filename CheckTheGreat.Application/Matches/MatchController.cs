@@ -18,6 +18,7 @@ public sealed class MatchController(
     public bool IsThinking { get; private set; }
 
     public GameState GetState() => State;
+    public GameOutcome GetOutcome() => Outcome;
     
     public IReadOnlyList<Move> GetCandidateMoves(GameState gameState, Square fromSqr, int pieceId)
     {
