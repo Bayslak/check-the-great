@@ -1,13 +1,14 @@
 using Godot;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
 
 public partial class Piece : Node2D
 {
-    public string Id { get; set; } // maybe better private setter
+    public int Id { get; set; } // maybe better private setter
     private Sprite2D _sprite2D;
 
-    [Export] public PieceHouse House;
+    [Export] public Side House;
 
     public void SetSprite(Texture2D texture2d)
     {
@@ -15,7 +16,7 @@ public partial class Piece : Node2D
         _sprite2D.SetTexture(texture2d);
     }
 
-    public void SetHouse(PieceHouse pieceHouse)
+    public void SetHouse(Side pieceHouse)
     {
         House = pieceHouse;
     }

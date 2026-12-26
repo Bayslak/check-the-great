@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using CheckTheGreat.Domain.Pieces;
 using Godot;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
 
@@ -27,33 +29,9 @@ public partial class PlayerPiecePlacer : Node2D
 
         if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed && !mouseEvent.IsEcho()) // study IsEcho()
         {
-            //PlacePiece();
-            //@event.Dispose();
-
             if (NumberOfPiecesToPlace == _numberOfPiecesPlaced)
                 Disable();
         }
-    }
-
-    private void PlacePiece()
-    {
-        if (_boardManager.HoveredCell == null)
-        {
-            GD.PrintErr("Wtf you doing bro?");
-            return;
-        }
-        
-        var position = _boardManager.GetCellPositionByCell(_boardManager.HoveredCell);
-
-        if (!_startingTiles.Contains(position))
-        {
-            GD.PrintErr("You can't here bro.");
-            return;
-        }
-        
-        _pieceManager.SpawnPawn(Guid.NewGuid().ToString(), position, PieceType.King, PieceHouse.Light);
-        
-        _numberOfPiecesPlaced++;
     }
 
     public void Enable(int numberOfPiecesToPlace, HashSet<CellPosition> startingTiles)

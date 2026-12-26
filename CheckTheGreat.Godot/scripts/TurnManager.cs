@@ -47,7 +47,7 @@ public partial class TurnManager : Node2D
         var position = _boardManager.GetCellPositionByCell(_boardManager.HoveredCell);
         _pieceManager.Pieces.TryGetValue(position, out var piece);
         
-        if (piece?.House == PieceHouse.Light)
+        if (piece?.House == Side.White)
         {
             _boardManager.UnsetPossibleMoves();
             _possibleMoves.Clear();

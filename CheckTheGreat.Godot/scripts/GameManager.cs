@@ -64,7 +64,7 @@ public partial class GameManager : Node
                 ChangeGameState(GameState.PiecesPlacement);
                 break;
             case GameState.PiecesPlacement:
-                _pieceManager.InitializePieces(_currentLevel);
+                _pieceManager.InitializePieces(_currentLevel, Match.GetState());
                 //_playerPiecePlacer.Enable(2, _currentLevel.StartingTiles);
                 //_boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
                 break;
@@ -138,41 +138,36 @@ public partial class GameManager : Node
         var fromPosition = new CellPosition(turnMoveResult.Move.From.X + 1, turnMoveResult.Move.From.Y + 1);
         var toPosition = new CellPosition(turnMoveResult.Move.To.X + 1, turnMoveResult.Move.To.Y + 1);
 
-        foreach (var boardChangeDto in turnMoveResult.Changes)
+        if (turnMoveResult.Kind is MoveKind.Castling)
         {
-            switch (boardChangeDto.Kind)
+            foreach (var boardChangeDto in turnMoveResult.Changes)
             {
-                case BoardChangeKind.Moved: 
-                    _pieceManager.MovePiece(fromPosition, toPosition);
-                    break;
-                case BoardChangeKind.Captured:
-                    //_pieceManager.MovePieceOrCapture(fromPosition, toPosition);
-                    _pieceManager.CaptureAPiece(toPosition); // we should give the position of the piece to capture
-                    break;
-                case BoardChangeKind.Promoted:
+                _pieceManager.MovePiece(boardChangeDto.PieceId, CellPosition.FromSquareDto(boardChangeDto.From),
+                    CellPosition.FromSquareDto(boardChangeDto.To));
+            }
+        }
+
+        if (turnMoveResult.Kind is MoveKind.Capture or MoveKind.DoubleStep or MoveKind.Normal)
+        {
+            foreach (var boardChangeDto in turnMoveResult.Changes)
+            {
+                switch (boardChangeDto.Kind)
+                {
+                    case BoardChangeKind.Moved: 
+                        _pieceManager.MovePiece(boardChangeDto.PieceId, fromPosition, toPosition);
+                        break;
+                    case BoardChangeKind.Captured:
+                        //_pieceManager.MovePieceOrCapture(fromPosition, toPosition);
+                        _pieceManager.CaptureAPiece(boardChangeDto.PieceId, toPosition);
+                        break;
+                    case BoardChangeKind.Promoted:
                     //not implemented yet
-                default:
-                    throw new ArgumentOutOfRangeException();
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
             }
         }
         
-        // switch (turnMoveResult.Move.Kind)
-        // {
-        //     case MoveKind.Normal:
-        //     case MoveKind.DoubleStep:
-        //         _pieceManager.MovePiece(fromPosition, toPosition);
-        //         break;
-        //     case MoveKind.Capture:
-        //         _pieceManager.MovePieceOrCapture(fromPosition, toPosition);
-        //         break;
-        //     case MoveKind.EnPassant:
-        //     case MoveKind.Castling:
-        //     case MoveKind.Promotion:
-        //     default:
-        //         GD.PrintErr($"Unknown move mode: {turnMoveResult.Move.Kind}. Rotty or Bay didn't implemented it.");
-        //         break;
-        // }
-
         // Check game outcome now?
         var gameOutcome = Match.GetStatus().Outcome;
 

@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using CheckTheGreat.Application.Matches.Dtos;
+using CheckTheGreat.Domain.Pieces;
 using Godot;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
 
@@ -20,7 +24,7 @@ public partial class PieceManager : Node
         BoardManager = boardManager;
     }
 
-    public void SpawnPawn(string id, CellPosition startingPosition, PieceType pieceType, PieceHouse pieceHouse)
+    public void SpawnPawn(int id, CellPosition startingPosition, PieceType pieceType, Side pieceHouse)
     {
         var pawnSpawned = _piecePrefab.Instantiate<Piece>();
         pawnSpawned.Id = id;
@@ -37,61 +41,61 @@ public partial class PieceManager : Node
         Pieces.Add(startingPosition, pawnSpawned);
     }
 
-    private Texture2D GuessTexture(PieceType pieceType, PieceHouse pieceHouse)
+    private Texture2D GuessTexture(PieceType pieceType, Side pieceHouse)
     {
         switch (pieceType)
         {
             case PieceType.Pawn:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackPawn;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whitePawn;
                 }
                 break;
             case PieceType.Bishop:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackBishop;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whiteBishop;
                 }
                 break;
             case PieceType.Knight:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackKnight;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whiteKnight;
                 }
                 break;
             case PieceType.Rook:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackRook;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whiteRook;
                 }
                 break;
             case PieceType.Queen:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackQueen;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whiteQueen;
                 }
                 break;
             case PieceType.King:
                 switch (pieceHouse)
                 {
-                    case PieceHouse.Dark:
+                    case Side.Black:
                         return _blackKing;
-                    case PieceHouse.Light:
+                    case Side.White:
                         return _whiteKing;
                 }
                 break;
@@ -101,7 +105,7 @@ public partial class PieceManager : Node
         return null;
     }
 
-    public void InitializePieces(Level level)
+    public void InitializePieces(Level level, GameStateDto gameStateDto)
     {
         if (Pieces.Count != 0)
         {
@@ -112,62 +116,49 @@ public partial class PieceManager : Node
             
             Pieces.Clear();
         }
+
+        var enemies = gameStateDto.Pieces.Where(kvp => kvp.Value.Owner == Side.Black);
+        var friendlies = gameStateDto.Pieces.Where(kvp => kvp.Value.Owner == Side.White);
         
-        foreach (var enemyInitialization in level.Enemies)
+        foreach (var enemyDto in enemies)
         {
-            SpawnPawn(enemyInitialization.Id, enemyInitialization.StartingPosition, enemyInitialization.PieceType, PieceHouse.Dark);
+            SpawnPawn(enemyDto.Value.Id, CellPosition.FromSquareDto(enemyDto.Key), enemyDto.Value.Type, Side.Black);
         }
 
         // To rethink when outside simple chess
-        foreach (var friendlyInitialization in level.Friendlies)
+        foreach (var friendlyDto in friendlies)
         {
-            SpawnPawn(friendlyInitialization.Id, friendlyInitialization.StartingPosition, friendlyInitialization.PieceType, PieceHouse.Light);
+            SpawnPawn(friendlyDto.Value.Id, CellPosition.FromSquareDto(friendlyDto.Key), friendlyDto.Value.Type, Side.White);
         }
         
         PiecesInitialized?.Invoke();
     }
 
-    public void MovePiece(CellPosition fromPosition, CellPosition toPosition)
+    public void MovePiece(int pieceId, CellPosition fromPosition, CellPosition toPosition)
     {
         var cellToMoveTo = BoardManager.GetCellByPosition(toPosition);
-        var pieceMoving = Pieces[fromPosition];
+        var pieceMoving = Pieces.FirstOrDefault(kvp => kvp.Value.Id == pieceId).Value;
+
+        if (pieceMoving == null)
+        {
+            GD.PrintErr($"No pieces with id: {pieceId}");
+            return;
+        }
+        
         pieceMoving.GlobalPosition = cellToMoveTo.GlobalPosition;
         
         Pieces.Remove(fromPosition);
         Pieces.Add(toPosition, pieceMoving);
     }
 
-    public void MovePieceOrCapture(CellPosition fromPosition, CellPosition toPosition)
+    public void CaptureAPiece(int pieceId, CellPosition piecePosition)
     {
-        var cellToMoveTo = BoardManager.GetCellByPosition(toPosition);
-        
-        var pieceMoving = Pieces[fromPosition];
-        
-        Pieces.TryGetValue(toPosition, out var capturedPiece);
+        var pieceCaptured = Pieces.FirstOrDefault(kvp => kvp.Value.Id == pieceId).Value;
 
-        if (capturedPiece != null)
-        {
-            capturedPiece.QueueFree();
-            Pieces.Remove(toPosition);
-        }
-        
-        Pieces.Remove(fromPosition);
-        
-        var tween = GetTree().CreateTween();
-        tween.TweenProperty(pieceMoving, "position", cellToMoveTo.GlobalPosition, 0.2f);
-        
-        //pieceMoving.GlobalPosition = cellToMoveTo.GlobalPosition;
-        Pieces.Add(toPosition, pieceMoving);
-    }
-
-    public void CaptureAPiece(CellPosition piecePosition)
-    {
-        Pieces.TryGetValue(piecePosition, out var capturedPiece);
-
-        if (capturedPiece == null)
+        if (pieceCaptured == null)
             return;
 
-        capturedPiece.QueueFree();
         Pieces.Remove(piecePosition);
+        pieceCaptured.QueueFree();
     }
 }
