@@ -159,4 +159,15 @@ public partial class PieceManager : Node
         //pieceMoving.GlobalPosition = cellToMoveTo.GlobalPosition;
         Pieces.Add(toPosition, pieceMoving);
     }
+
+    public void CaptureAPiece(CellPosition piecePosition)
+    {
+        Pieces.TryGetValue(piecePosition, out var capturedPiece);
+
+        if (capturedPiece == null)
+            return;
+
+        capturedPiece.QueueFree();
+        Pieces.Remove(piecePosition);
+    }
 }

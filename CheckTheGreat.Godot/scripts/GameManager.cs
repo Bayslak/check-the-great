@@ -138,22 +138,40 @@ public partial class GameManager : Node
         var fromPosition = new CellPosition(turnMoveResult.Move.From.X + 1, turnMoveResult.Move.From.Y + 1);
         var toPosition = new CellPosition(turnMoveResult.Move.To.X + 1, turnMoveResult.Move.To.Y + 1);
 
-        switch (turnMoveResult.Move.Kind)
+        foreach (var boardChangeDto in turnMoveResult.Changes)
         {
-            case MoveKind.Normal:
-            case MoveKind.DoubleStep:
-                _pieceManager.MovePiece(fromPosition, toPosition);
-                break;
-            case MoveKind.Capture:
-                _pieceManager.MovePieceOrCapture(fromPosition, toPosition);
-                break;
-            case MoveKind.EnPassant:
-            case MoveKind.Castling:
-            case MoveKind.Promotion:
-            default:
-                GD.PrintErr($"Unknown move mode: {turnMoveResult.Move.Kind}. Rotty or Bay didn't implemented it.");
-                break;
+            switch (boardChangeDto.Kind)
+            {
+                case BoardChangeKind.Moved: 
+                    _pieceManager.MovePiece(fromPosition, toPosition);
+                    break;
+                case BoardChangeKind.Captured:
+                    //_pieceManager.MovePieceOrCapture(fromPosition, toPosition);
+                    _pieceManager.CaptureAPiece(toPosition); // we should give the position of the piece to capture
+                    break;
+                case BoardChangeKind.Promoted:
+                    //not implemented yet
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
         }
+        
+        // switch (turnMoveResult.Move.Kind)
+        // {
+        //     case MoveKind.Normal:
+        //     case MoveKind.DoubleStep:
+        //         _pieceManager.MovePiece(fromPosition, toPosition);
+        //         break;
+        //     case MoveKind.Capture:
+        //         _pieceManager.MovePieceOrCapture(fromPosition, toPosition);
+        //         break;
+        //     case MoveKind.EnPassant:
+        //     case MoveKind.Castling:
+        //     case MoveKind.Promotion:
+        //     default:
+        //         GD.PrintErr($"Unknown move mode: {turnMoveResult.Move.Kind}. Rotty or Bay didn't implemented it.");
+        //         break;
+        // }
 
         // Check game outcome now?
         var gameOutcome = Match.GetStatus().Outcome;
