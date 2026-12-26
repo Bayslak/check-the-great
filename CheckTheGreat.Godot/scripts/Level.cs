@@ -58,7 +58,7 @@ public class Level
             var pieceInitialization = new PieceInitialization()
             {
                 Id = kvp.Value.Id.ToString(),
-                PieceTypeJson = kvp.Value.GetPieceType().ToString(),
+                PieceTypeJson = kvp.Value.Type.ToString(),
                 StartingPositionJson = startingPositionJson
             };
 
@@ -73,8 +73,8 @@ public class Level
             LevelName = "Hello",
             Columns = gameState.Board.Width,
             Rows = gameState.Board.Height,
-            Enemies = enemies.ToArray(),
-            Friendlies = friendlies.ToArray(),
+            Enemies = [.. enemies],
+            Friendlies = [.. friendlies],
             StartingTilesJson = [],
             EmptyTilesJson = []
         };
