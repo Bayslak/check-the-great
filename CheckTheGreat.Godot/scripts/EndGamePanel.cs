@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using CheckTheGreat.Domain.Matches;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 public partial class EndGamePanel : Node2D
 {
@@ -29,20 +30,17 @@ public partial class EndGamePanel : Node2D
         _restartButton.Pressed -= HandleButtonRestartPressed;
     }
 
-    public void ShowEndGameLabel(GameOutcome gameOutcome)
+    public void ShowEndGameLabel(Side? gameOutcome)
     {
         switch (gameOutcome)
         {
-            case GameOutcome.Ongoing:
-                GD.PrintErr("This should never happen. We are showing the end_game_label while the game is ongoing.");
-                break;
-            case GameOutcome.HumanWin:
-                _endGameLabel.Text = "You Win!";
-                break;
-            case GameOutcome.ComputerWin:
+            case Side.Black:
                 _endGameLabel.Text = "You Lost!";
                 break;
-            case GameOutcome.Draw:
+            case Side.White:
+                _endGameLabel.Text = "You Win!";
+                break;
+            default:
                 _endGameLabel.Text = "Draw!";
                 break;
         }

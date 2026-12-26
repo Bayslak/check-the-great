@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using CheckTheGreat.AI.Search;
+using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
 using Godot;
@@ -20,7 +21,7 @@ public partial class TurnManager : Node2D
 
     private Piece? _selectedPiece;
     private CellPosition _selectedPieceStartingPosition;
-    private readonly Dictionary<CellPosition, Move> _possibleMoves = [];
+    private readonly Dictionary<CellPosition, MoveDto> _possibleMoves = [];
 
     public override void _Input(InputEvent @event)
     {
@@ -54,9 +55,8 @@ public partial class TurnManager : Node2D
             _selectedPiece = piece;
             _selectedPieceStartingPosition = position;
             
-            var candidateMoves = _gameManager.Match.GetCandidateMoves(_gameManager.Match.GetState(),
-                new Square(_selectedPieceStartingPosition.Col - 1, _selectedPieceStartingPosition.Row - 1),
-                int.Parse(_selectedPiece.Id));
+            var candidateMoves = _gameManager.Match
+                .GetLegalMovesFrom(new SquareDto(_selectedPieceStartingPosition.Col - 1, _selectedPieceStartingPosition.Row - 1));
             
             //GD.Print(candidateMoves);
 
@@ -76,10 +76,10 @@ public partial class TurnManager : Node2D
             {
                 _possibleMoves.TryGetValue(position, out var move);
 
-                if (move == default) // ti odio rotty?
+                if (move == null) // ti odio rotty?
                     return;
 
-                var moveResult = _gameManager.Match.PlayHumanMove(Side.White, move);
+                var moveResult = _gameManager.Match.PlayHumanMove(move);
                 _gameManager.UseMoveResult(moveResult);
                 _boardManager.UnsetPossibleMoves();
             }

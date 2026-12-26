@@ -2,9 +2,11 @@ using System;
 using CheckTheGreat.AI.Evaluation;
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches;
+using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Matches;
 using CheckTheGreat.Domain.Rules;
 using Godot;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
 
@@ -22,7 +24,7 @@ public partial class GameManager : Node
 
     private Level _currentLevel;
 
-    public MatchController Match;
+    public MatchFacade Match;
     public MatchSettings MatchSettings;
     
     public override void _Ready()
@@ -70,7 +72,7 @@ public partial class GameManager : Node
                 _turnManager.Enable(this, _boardManager, _pieceManager);
                 break;
             case GameState.GameOver:
-                var gameOutcome = Match.GetOutcome();
+                var gameOutcome = Match.GetStatus().Outcome.Winner;
                 EndTheGame(gameOutcome);
                 break;
         }
@@ -105,13 +107,16 @@ public partial class GameManager : Node
         MatchSettings = new MatchSettings(
             WhiteController: ControllerType.Human,
             BlackController: ControllerType.Cpu);
+
+        var rules = new GameRulesFacade();
+        var settings = new MatchSettings(
+            WhiteController: ControllerType.Human,
+            BlackController: ControllerType.Cpu);
         
-        var rules = new GameRules();
-        
-        Match = new MatchController(
+        Match = new MatchFacade(
             gameState,
             rules,
-            MatchSettings,
+            settings,
             whiteAi: new MinimaxAi(rules, new Evaluator()),
             blackAi: new MinimaxAi(rules, new Evaluator()));
         
@@ -128,29 +133,32 @@ public partial class GameManager : Node
         ChangeGameState(GameState.Level);
     }
 
-    public void UseMoveResult(MoveResult moveResult)
+    public void UseMoveResult(TurnResultDto turnMoveResult)
     {
-        var fromPosition = new CellPosition(moveResult.Move.From.X + 1, moveResult.Move.From.Y + 1);
-        var toPosition = new CellPosition(moveResult.Move.To.X + 1, moveResult.Move.To.Y + 1);
+        var fromPosition = new CellPosition(turnMoveResult.Move.From.X + 1, turnMoveResult.Move.From.Y + 1);
+        var toPosition = new CellPosition(turnMoveResult.Move.To.X + 1, turnMoveResult.Move.To.Y + 1);
 
-        switch (moveResult.Move.Mode)
+        switch (turnMoveResult.Move.Kind)
         {
-            case MoveMode.MoveOnly:
+            case MoveKind.Normal:
+            case MoveKind.DoubleStep:
                 _pieceManager.MovePiece(fromPosition, toPosition);
                 break;
-            case MoveMode.CaptureOnly:
-            case MoveMode.MoveOrCapture:
+            case MoveKind.Capture:
                 _pieceManager.MovePieceOrCapture(fromPosition, toPosition);
                 break;
+            case MoveKind.EnPassant:
+            case MoveKind.Castling:
+            case MoveKind.Promotion:
             default:
-                GD.PrintErr($"Unknown move mode: {moveResult.Move.Mode}. Rotty didn't implemented it.");
+                GD.PrintErr($"Unknown move mode: {turnMoveResult.Move.Kind}. Rotty or Bay didn't implemented it.");
                 break;
         }
 
         // Check game outcome now?
-        var gameOutcome = Match.GetOutcome();
+        var gameOutcome = Match.GetStatus().Outcome;
 
-        if (gameOutcome is not GameOutcome.Ongoing)
+        if (gameOutcome.IsOver)
         {
             ChangeGameState(GameState.GameOver);
         }
@@ -160,7 +168,7 @@ public partial class GameManager : Node
         }
     }
 
-    private void EndTheGame(GameOutcome gameOutcome)
+    private void EndTheGame(Side? gameOutcome)
     {
         _endGamePanel.ShowEndGameLabel(gameOutcome);
     }
