@@ -43,4 +43,25 @@ public class EnPassantRuleTests
 
         Assert.Empty(moves);
     }
+
+    [Fact]
+    public void GetMoves_WhenTargetLacksEnPassantTargetAbility_ReturnsEmpty()
+    {
+        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveMode.MoveOnly, MoveKind.DoubleStep);
+        var customEnemy = new StandardPieceFactory().Create(PieceType.Pawn, id: 2, Side.Black) with
+        {
+            Abilities = PieceAbility.None,
+            HasMoved = true
+        };
+
+        var state = new GameStateBuilder()
+            .WithPiece(4, 4, PieceType.Pawn, Side.White, hasMoved: true, id: 1)
+            .WithPiece(new Square(3, 4), customEnemy)
+            .WithLastMove(enemyDoubleStep)
+            .Build();
+
+        var moves = _rule.GetMoves(state, new Square(4, 4), state.PieceAt(new Square(4, 4))!).ToList();
+
+        Assert.Empty(moves);
+    }
 }
