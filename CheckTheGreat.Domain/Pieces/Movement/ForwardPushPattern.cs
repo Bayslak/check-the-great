@@ -7,7 +7,7 @@ namespace CheckTheGreat.Domain.Pieces.Movement;
 /// Forward move onto empty squares only. Adds the double step when the piece has
 /// <see cref="PieceAbility.DoubleStep"/> and has not moved yet.
 /// </summary>
-public sealed record PawnPushPattern : IMovePattern
+public sealed record ForwardPushPattern : IMovePattern
 {
     public IEnumerable<Move> GetMoves(GameState state, Square from, Piece piece)
     {

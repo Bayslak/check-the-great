@@ -6,7 +6,7 @@ namespace CheckTheGreat.Domain.Pieces.Movement;
 /// <summary>
 /// Forward-diagonal captures. En passant is handled by EnPassantRule.
 /// </summary>
-public sealed record PawnCapturePattern : IMovePattern
+public sealed record ForwardDiagonalCapturePattern : IMovePattern
 {
     public IEnumerable<Move> GetMoves(GameState state, Square from, Piece piece) =>
         GetAttackedSquares(state, from, piece)

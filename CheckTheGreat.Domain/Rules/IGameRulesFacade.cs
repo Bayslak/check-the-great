@@ -1,9 +1,9 @@
-﻿using CheckTheGreat.Domain.Board;
+using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
 
 namespace CheckTheGreat.Domain.Rules;
 
-public interface IGameRules
+public interface IGameRulesFacade
 {
     IReadOnlyList<Move> GetLegalMoves(GameState state);
 

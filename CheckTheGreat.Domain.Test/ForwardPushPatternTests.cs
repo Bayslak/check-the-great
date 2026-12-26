@@ -6,9 +6,9 @@ using CheckTheGreat.Testing;
 
 namespace CheckTheGreat.Domain.Test;
 
-public class PawnPushPatternTests
+public class ForwardPushPatternTests
 {
-    private readonly PawnPushPattern _pattern = new();
+    private readonly ForwardPushPattern _pattern = new();
 
     [Fact]
     public void GetMoves_BlockedIntermediateSquare_DoesNotAllowDoubleStep()

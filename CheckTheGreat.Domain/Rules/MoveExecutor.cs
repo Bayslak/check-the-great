@@ -10,26 +10,26 @@ public sealed class MoveExecutor(IReadOnlyList<ISpecialMoveRule> specialRules, I
         var movingPiece = state.PieceAt(move.From)
                           ?? throw new InvalidOperationException("No piece at the starting square.");
 
-        var execution = new MoveExecution(state);
+        var context = new MoveExecutionContext(state);
 
-        if (execution.PieceAt(move.To) is not null)
-            execution.Capture(move.To);
+        if (context.PieceAt(move.To) is not null)
+            context.Capture(move.To);
 
-        execution.Relocate(move.From, move.To);
+        context.Relocate(move.From, move.To);
 
         foreach (var rule in specialRules.Where(rule => move.Is(rule.Kind)))
-            rule.Apply(execution, move);
+            rule.Apply(context, move);
 
         if (move.Promotion is { } promotionType)
-            execution.Replace(move.To, promotion.Promote(movingPiece, promotionType));
+            context.Replace(move.To, promotion.Promote(movingPiece, promotionType));
 
         var stateAfter = new GameState(
             state.Board,
-            execution.Pieces,
+            context.Pieces,
             state.SideToMove.Opponent(),
             state.MovesCount + 1,
             move);
 
-        return new MoveResult(stateAfter, move, movingPiece, execution.FirstCaptured, execution.Changes);
+        return new MoveResult(stateAfter, move, movingPiece, context.FirstCaptured, context.Changes);
     }
 }

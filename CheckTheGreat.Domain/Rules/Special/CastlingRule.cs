@@ -47,13 +47,13 @@ public sealed class CastlingRule(IAttackDetector attackDetector) : ISpecialMoveR
         }
     }
 
-    public void Apply(MoveExecution execution, Move move)
+    public void Apply(MoveExecutionContext context, Move move)
     {
         var direction = Math.Sign(move.To.X - move.From.X);
-        var partnerSquare = FindPartner(execution.Before, move.From, direction)
+        var partnerSquare = FindPartner(context.Before, move.From, direction)
                             ?? throw new InvalidOperationException("Castling partner not found.");
 
-        execution.Relocate(partnerSquare, move.From.Offset(direction, 0));
+        context.Relocate(partnerSquare, move.From.Offset(direction, 0));
     }
 
     private static Square? FindPartner(GameState state, Square from, int direction)

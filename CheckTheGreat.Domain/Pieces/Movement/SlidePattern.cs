@@ -23,7 +23,7 @@ public sealed record SlidePattern : IMovePattern
     }
 
     public IEnumerable<Move> GetMoves(GameState state, Square from, Piece piece) =>
-        MoveFactory.MoveOrCapture(state, from, piece, GetAttackedSquares(state, from, piece));
+        PatternMoveHelper.MoveOrCapture(state, from, piece, GetAttackedSquares(state, from, piece));
 
     public IEnumerable<Square> GetAttackedSquares(GameState state, Square from, Piece piece)
     {

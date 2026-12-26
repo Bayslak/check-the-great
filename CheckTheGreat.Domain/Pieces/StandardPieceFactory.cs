@@ -14,7 +14,7 @@ public sealed class StandardPieceFactory : IPieceFactory
     public Piece Create(PieceType type, int id, Side owner) => type switch
     {
         PieceType.Pawn => new Piece(id, owner, type,
-            [new PawnPushPattern(), new PawnCapturePattern()],
+            [new ForwardPushPattern(), new ForwardDiagonalCapturePattern()],
             PieceAbility.DoubleStep | PieceAbility.CanPromote |
             PieceAbility.EnPassantCapturer | PieceAbility.EnPassantTarget),
         PieceType.Knight => new Piece(id, owner, type, [new LeapPattern(KnightJumps)]),

@@ -8,7 +8,7 @@ namespace CheckTheGreat.AI.Search;
 /// Negamax with alpha-beta pruning and iterative deepening.
 /// Cancellation throws <see cref="OperationCanceledException"/>; an exhausted node budget returns the last completed depth.
 /// </summary>
-public sealed class MinimaxAi(IGameRules rules, IEvaluator evaluator) : IMoveSelector
+public sealed class MinimaxAi(IGameRulesFacade rules, IEvaluator evaluator) : IMoveSelector
 {
     private const float MateScore = 1_000_000f;
 
@@ -58,7 +58,7 @@ public sealed class MinimaxAi(IGameRules rules, IEvaluator evaluator) : IMoveSel
     private sealed class NodeBudgetExceededException : Exception;
 
     private sealed class SearchContext(
-        IGameRules rules,
+        IGameRulesFacade rules,
         IEvaluator evaluator,
         SearchOptions options,
         CancellationToken token)

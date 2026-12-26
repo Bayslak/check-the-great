@@ -58,8 +58,8 @@ Pattern disponibili in `CheckTheGreat.Domain.Pieces.Movement`:
 
 - `SlidePattern(directions, maxRange)`: scorrimento in linea retta finché non incontra un pezzo, un buco o il bordo. Con `maxRange: 1` fa un solo passo (come il Re).
 - `LeapPattern(offsets)`: salti a coordinate fisse, scavalca i pezzi (come il Cavallo).
-- `PawnPushPattern`: passo in avanti su casella vuota; aggiunge il doppio passo se il pezzo ha `DoubleStep` e `!HasMoved` e la casella intermedia è libera.
-- `PawnCapturePattern`: cattura in diagonale in avanti.
+- `ForwardPushPattern`: passo in avanti su casella vuota; aggiunge il doppio passo se il pezzo ha `DoubleStep` e `!HasMoved` e la casella intermedia è libera.
+- `ForwardDiagonalCapturePattern`: cattura in diagonale in avanti.
 
 ### Esempio di power-up con pattern
 
@@ -106,4 +106,4 @@ Note utili:
 - Le coordinate `(0, 0)` sono in basso a sinistra. `Side.White` avanza verso `Y` crescente (`+1`), `Side.Black` verso `Y` decrescente (`-1`).
 - Di default le caselle di promozione sono l'ultima casella esistente in ogni colonna nella direzione di marcia (i buchi vengono già gestiti). Si possono sovrascrivere passando `promotionSquares` al costruttore di `Board`.
 - Gli `Id` dei pezzi devono essere univoci nello stato.
-- Un `GameState` è **immutabile**: non modificare mai i pezzi o lo stato a mano; lascia che siano `MatchService` / `IGameRules` a produrre il nuovo stato.
+- Un `GameState` è **immutabile**: non modificare mai i pezzi o lo stato a mano; lascia che siano `MatchFacade` / `IGameRulesFacade` a produrre il nuovo stato.

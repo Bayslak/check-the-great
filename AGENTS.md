@@ -17,6 +17,12 @@
 - Design for **atomic unit testing** with **xUnit** and **Moq**: keep services small behind focused interfaces, prefer immutable state/records, and place shared test builders (such as `GameStateBuilder`) in `CheckTheGreat.Testing`.
 - This is a **chess variant**, not strictly standard chess: boards can have arbitrary dimensions, holes, and custom promotion squares; future features include custom pieces, power-ups, and scenarios with multiple royal pieces. Avoid hardcoding 8x8 assumptions or checking `PieceType` in rules.
 
+## Naming Conventions
+- Domain objects: plain names without suffix (`Match`, `GameState`, `Move`, `Piece`).
+- Facades: `*Facade` (`GameRulesFacade`, `MatchFacade`).
+- DTOs (Application boundary): `*Dto` (`TurnResultDto`, `MatchStatusDto`, `GameStateDto`, `MoveDto`, `BoardChangeDto`, `MatchOutcomeDto`, `SquareDto`, `BoardDto`, `PieceDto`).
+- Mappers: `*Mapper` (`MatchMapper` / `IMatchMapper`).
+
 ## Project-Specific Guides
 - `CheckTheGreat.Domain/AGENTS.md`
 - `CheckTheGreat.AI/AGENTS.md`

@@ -36,11 +36,11 @@ public sealed class EnPassantRule : ISpecialMoveRule
         yield return new Move(from, skipped, MoveMode.CaptureOnly, MoveKind.Capture | MoveKind.EnPassant);
     }
 
-    public void Apply(MoveExecution execution, Move move)
+    public void Apply(MoveExecutionContext context, Move move)
     {
-        var last = execution.Before.LastMove
+        var last = context.Before.LastMove
                    ?? throw new InvalidOperationException("En passant requires a previous move.");
 
-        execution.Capture(last.To);
+        context.Capture(last.To);
     }
 }

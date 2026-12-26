@@ -7,12 +7,12 @@ namespace CheckTheGreat.Domain.Rules;
 /// <summary>
 /// Mutable working copy used while a single move is being executed. Records every visible change in order.
 /// </summary>
-public sealed class MoveExecution
+public sealed class MoveExecutionContext
 {
     private readonly Dictionary<Square, Piece> _pieces;
     private readonly List<BoardChange> _changes = [];
 
-    public MoveExecution(GameState before)
+    public MoveExecutionContext(GameState before)
     {
         Before = before;
         _pieces = before.Pieces.ToDictionary(p => p.Key, p => p.Value);

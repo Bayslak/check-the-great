@@ -16,5 +16,5 @@ public interface ISpecialMoveRule
     /// <summary>
     /// Called after the moving piece has already been relocated to <see cref="Move.To"/>.
     /// </summary>
-    void Apply(MoveExecution execution, Move move);
+    void Apply(MoveExecutionContext context, Move move);
 }

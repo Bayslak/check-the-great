@@ -3,7 +3,7 @@ using CheckTheGreat.Domain.Matches;
 
 namespace CheckTheGreat.Domain.Pieces.Movement;
 
-internal static class MoveFactory
+internal static class PatternMoveHelper
 {
     public static IEnumerable<Move> MoveOrCapture(GameState state, Square from, Piece piece, IEnumerable<Square> targets)
     {

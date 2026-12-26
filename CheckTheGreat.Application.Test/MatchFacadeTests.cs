@@ -1,5 +1,6 @@
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches;
+using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
 using CheckTheGreat.Domain.Pieces;
@@ -10,7 +11,7 @@ using Match = CheckTheGreat.Domain.Matches.Match;
 
 namespace CheckTheGreat.Application.Test;
 
-public class MatchServiceTests
+public class MatchFacadeTests
 {
     [Fact]
     public void PlayHumanMove_WhenMoveIsIllegal_ThrowsArgumentException()
@@ -20,15 +21,15 @@ public class MatchServiceTests
             .WithPiece(4, 7, PieceType.King, Side.Black)
             .Build();
 
-        var move = new Move(new Square(4, 0), new Square(4, 5), MoveMode.MoveOrCapture);
+        var moveDto = new MoveDto(new SquareDto(4, 0), new SquareDto(4, 5));
 
-        var rules = new Mock<IGameRules>();
+        var rules = new Mock<IGameRulesFacade>();
         rules.Setup(r => r.GetOutcome(initialState)).Returns(MatchOutcome.Ongoing);
-        rules.Setup(r => r.IsLegal(initialState, move)).Returns(false);
+        rules.Setup(r => r.GetLegalMovesFrom(initialState, new Square(4, 0))).Returns([]);
 
-        var service = CreateService(initialState, rules.Object, Mock.Of<IMoveSelector>());
+        var facade = CreateFacade(initialState, rules.Object, Mock.Of<IMoveSelector>());
 
-        Assert.Throws<ArgumentException>(() => service.PlayHumanMove(move));
+        Assert.Throws<ArgumentException>(() => facade.PlayHumanMove(moveDto));
         rules.Verify(r => r.Execute(It.IsAny<GameState>(), It.IsAny<Move>()), Times.Never);
     }
 
@@ -54,7 +55,7 @@ public class MatchServiceTests
         var changes = new[] { new BoardChange(BoardChangeKind.Moved, movingPiece.Id, move.From, move.To) };
         var moveResult = new MoveResult(stateAfter, move, movingPiece, null, changes);
 
-        var rules = new Mock<IGameRules>();
+        var rules = new Mock<IGameRulesFacade>();
         rules.Setup(r => r.GetOutcome(initialState)).Returns(MatchOutcome.Ongoing);
         rules.Setup(r => r.IsLegal(initialState, move)).Returns(true);
         rules.Setup(r => r.Execute(initialState, move)).Returns(moveResult);
@@ -67,20 +68,20 @@ public class MatchServiceTests
 
         var match = new Match(initialState);
         var settings = new MatchSettings(ControllerType.Human, ControllerType.Cpu);
-        var service = new MatchService(match, rules.Object, settings, Mock.Of<IMoveSelector>(), cpuAi.Object);
+        var facade = new MatchFacade(match, rules.Object, settings, Mock.Of<IMoveSelector>(), cpuAi.Object);
 
-        var turn = await service.PlayCpuMoveAsync(new SearchOptions(MaxDepth: 1));
+        var turn = await facade.PlayCpuMoveAsync(new SearchOptions(MaxDepth: 1));
 
-        Assert.Equal(move, turn.Move);
-        Assert.Equal(stateAfter, turn.StateAfter);
+        Assert.Equal(new SquareDto(4, 7), turn.Move.From);
+        Assert.Equal(new SquareDto(4, 6), turn.Move.To);
         Assert.Equal(2, match.GameStates.Count);
         Assert.Equal(Side.White, turn.Status.SideToMove);
         Assert.Equal(ControllerType.Human, turn.Status.Controller);
     }
 
-    private static MatchService CreateService(GameState initialState, IGameRules rules, IMoveSelector ai)
+    private static MatchFacade CreateFacade(GameState initialState, IGameRulesFacade rules, IMoveSelector ai)
     {
         var settings = new MatchSettings(ControllerType.Human, ControllerType.Cpu);
-        return new MatchService(initialState, rules, settings, ai, ai);
+        return new MatchFacade(initialState, rules, settings, ai, ai);
     }
 }
