@@ -8,4 +8,6 @@ public static class SideExtensions
         Side.Black => Side.White,
         _ => throw new ArgumentOutOfRangeException(nameof(player))
     };
+
+    public static int Forward(this Side player) => (int)player;
 }

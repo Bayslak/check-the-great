@@ -1,4 +1,5 @@
 ﻿using CheckTheGreat.AI.Search;
+using CheckTheGreat.Domain;
 using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
 using CheckTheGreat.Domain.Pieces;
@@ -6,97 +7,80 @@ using CheckTheGreat.Domain.Rules;
 
 namespace CheckTheGreat.Application.Matches;
 
+#pragma warning disable CS0618
+[Obsolete(LegacyApi.Message)]
 public sealed class MatchController(
     GameState initialState,
     IGameRules rules,
     MatchSettings settings,
-    MinimaxAi whiteAi,
-    MinimaxAi blackAi)
+    IMoveSelector whiteAi,
+    IMoveSelector blackAi)
 {
-    private GameState State { get; set; } = initialState;
-    private GameOutcome Outcome => rules.GetOutcome(State);
-    public bool IsThinking { get; private set; }
+    private readonly MatchService _service = new(initialState, rules, settings, whiteAi, blackAi);
 
-    public GameState GetState() => State;
-    public GameOutcome GetOutcome() => Outcome;
-    
+    public bool IsThinking => _service.IsThinking;
+
+    public GameState GetState() => _service.GetState();
+
+    public GameOutcome GetOutcome()
+    {
+        var outcome = _service.GetStatus().Outcome;
+
+        if (!outcome.IsOver)
+            return GameOutcome.Ongoing;
+
+        if (outcome.Winner is not { } winner)
+            return GameOutcome.Draw;
+
+        return settings.ControllerFor(winner) == ControllerType.Human
+            ? GameOutcome.HumanWin
+            : GameOutcome.ComputerWin;
+    }
+
     public IReadOnlyList<Move> GetCandidateMoves(GameState gameState, Square fromSqr, int pieceId)
     {
-        var piece = State.PieceAt(fromSqr);
+        var piece = _service.GetState().PieceAt(fromSqr);
 
         if (piece?.Id != pieceId)
             return [];
-        
-        return piece.GetCandidateMoves(gameState, fromSqr);
+
+        return _service.GetLegalMovesFrom(fromSqr)
+            .GroupBy(m => m.To)
+            .Select(group => group.FirstOrDefault(m => m.Promotion == PieceType.Queen) is { } queen && queen != default
+                ? queen
+                : group.First())
+            .ToArray();
     }
-    
+
     public MoveResult PlayHumanMove(Side side, Move move)
     {
-        EnsureOngoing();
+        var before = _service.GetState();
 
-        if (side != State.SideToMove)
+        if (side != before.SideToMove)
             throw new InvalidOperationException("Wrong side turn.");
 
-        if (settings.ControllerFor(side) != ControllerType.Human)
-            throw new InvalidOperationException("This side is controlled by CPU.");
-
-        // ApplyMove verifica anche che la mossa sia legale.
-        return Apply(move);
+        var turn = _service.PlayHumanMove(move);
+        return ToMoveResult(before, turn);
     }
 
     public async Task<MoveResult> PlayCpuMoveAsync(
         SearchOptions options,
         CancellationToken cancellationToken = default)
     {
-        EnsureOngoing();
-
-        if (IsThinking)
-            throw new InvalidOperationException("A search is already in progress.");
-
-        var side = State.SideToMove;
-
-        if (settings.ControllerFor(side) != ControllerType.Cpu)
-            throw new InvalidOperationException("Questo lato è controllato dall'umano.");
-
-        var ai = side == Side.White ? whiteAi : blackAi;
-        var snapshot = State;
-
-        IsThinking = true;
-
-        try
-        {
-            var decision = await Task.Run(
-                () => ai.ChooseMove(snapshot, options, cancellationToken),
-                cancellationToken);
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!ReferenceEquals(State, snapshot))
-                throw new InvalidOperationException(
-                    "Game changed during search.");
-
-            if (decision.Move is not { } move)
-                throw new InvalidOperationException(
-                    "AI didn't return any move.");
-
-            return Apply(move);
-        }
-        finally
-        {
-            IsThinking = false;
-        }
+        var before = _service.GetState();
+        var turn = await _service.PlayCpuMoveAsync(options, cancellationToken);
+        return ToMoveResult(before, turn);
     }
 
-    private MoveResult Apply(Move move)
+    private static MoveResult ToMoveResult(GameState before, TurnResult turn)
     {
-        var result = rules.ApplyMove(State, move);
-        State = result.StateAfter;
-        return result;
-    }
+        var movingPiece = before.PieceAt(turn.Move.From)
+                          ?? throw new InvalidOperationException("No piece at the starting square.");
 
-    private void EnsureOngoing()
-    {
-        if (Outcome != GameOutcome.Ongoing)
-            throw new InvalidOperationException("Game is not ongoing.");
+        var capturedChange = turn.Changes.FirstOrDefault(c => c.Kind == BoardChangeKind.Captured);
+        var capturedPiece = capturedChange is not null ? before.PieceAt(capturedChange.From) : null;
+
+        return new MoveResult(turn.StateAfter, turn.Move, movingPiece, capturedPiece, turn.Changes);
     }
 }
+#pragma warning restore CS0618
