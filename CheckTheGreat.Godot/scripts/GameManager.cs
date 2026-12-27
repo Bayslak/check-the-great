@@ -68,7 +68,7 @@ public partial class GameManager : Node
                 _pieceManager.InitializePieces(_currentLevel, Match.GetState());
                 break;
             case GameState.PiecesPlacement:
-                _playerPiecePlacer.Enable(2, _currentLevel.StartingTiles);
+                _playerPiecePlacer.Enable(_currentLevel.StartingTiles, _currentLevel.Friendlies);
                 _boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
                 break;
             case GameState.Level:

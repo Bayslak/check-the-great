@@ -24,7 +24,7 @@
 	"7,2",
     "8,2"
   ], 
-	"frendlies" : [
+	"friendlies" : [
 		{
 			"piece_type": "King"
 		},
@@ -33,6 +33,39 @@
 		},
 		{
 			"piece_type": "Knight"
+		},
+		{
+			"piece_type": "Bishop"
+		},
+		{
+			"piece_type": "Bishop"
+		},
+		{
+			"piece_type": "Rook"
+		},
+		{
+			"piece_type": "Rook"
+		},
+		{
+			"piece_type": "Queen"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
 		},
 		{
 			"piece_type": "Pawn"
