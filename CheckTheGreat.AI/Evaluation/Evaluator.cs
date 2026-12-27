@@ -14,7 +14,7 @@ public sealed class Evaluator : IEvaluator
         {
             var pieceValue = GetPieceValue(piece);
             var positionBonus = GetPositionBonus(state, square, piece);
-            var mobility = piece.Patterns.Sum(pattern => pattern.GetMoves(state, square, piece).Count()) * 2;
+            var mobility = CountMobility(state, square, piece) * 2;
 
             var pieceScore = pieceValue + positionBonus + mobility;
 
@@ -22,6 +22,20 @@ public sealed class Evaluator : IEvaluator
         }
 
         return score;
+    }
+
+    private static int CountMobility(GameState state, Square square, Piece piece)
+    {
+        var count = 0;
+        var patterns = piece.Patterns;
+
+        for (var i = 0; i < patterns.Count; i++)
+        {
+            foreach (var _ in patterns[i].GetMoves(state, square, piece))
+                count++;
+        }
+
+        return count;
     }
 
     private static float GetPieceValue(Piece piece) => piece.Type switch

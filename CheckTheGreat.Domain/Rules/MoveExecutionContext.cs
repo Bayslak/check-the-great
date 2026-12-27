@@ -21,6 +21,7 @@ public sealed class MoveExecutionContext
     public GameState Before { get; }
     public Piece? FirstCaptured { get; private set; }
     public IReadOnlyDictionary<Square, Piece> Pieces => _pieces;
+    internal Dictionary<Square, Piece> PieceMap => _pieces;
     public IReadOnlyList<BoardChange> Changes => _changes;
 
     public Piece? PieceAt(Square square) => _pieces.GetValueOrDefault(square);

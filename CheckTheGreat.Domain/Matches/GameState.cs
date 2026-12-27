@@ -17,6 +17,7 @@ public sealed class GameState
     public Move? LastMove { get; }
 
     public IEnumerable<KeyValuePair<Square, Piece>> Pieces => _pieces;
+    internal IReadOnlyDictionary<Square, Piece> PieceMap => _pieces;
 
     public GameState(
         Board.Board board,
@@ -41,6 +42,20 @@ public sealed class GameState
 
         if (_pieces.Values.Select(p => p.Id).Distinct().Count() != _pieces.Count)
             throw new ArgumentException("IDs must be unique.");
+    }
+
+    internal GameState(
+        Board.Board board,
+        Dictionary<Square, Piece> pieces,
+        Side sideToMove,
+        int movesCount,
+        Move? lastMove)
+    {
+        Board = board;
+        _pieces = pieces;
+        SideToMove = sideToMove;
+        MovesCount = movesCount;
+        LastMove = lastMove;
     }
 
     public Piece? PieceAt(Square square) => _pieces.GetValueOrDefault(square);

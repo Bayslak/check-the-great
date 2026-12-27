@@ -17,15 +17,19 @@ public sealed class MoveExecutor(IReadOnlyList<ISpecialMoveRule> specialRules, I
 
         context.Relocate(move.From, move.To);
 
-        foreach (var rule in specialRules.Where(rule => move.Is(rule.Kind)))
-            rule.Apply(context, move);
+        for (var i = 0; i < specialRules.Count; i++)
+        {
+            var rule = specialRules[i];
+            if (move.Is(rule.Kind))
+                rule.Apply(context, move);
+        }
 
         if (move.Promotion is { } promotionType)
             context.Replace(move.To, promotion.Promote(movingPiece, promotionType));
 
         var stateAfter = new GameState(
             state.Board,
-            context.Pieces,
+            context.PieceMap,
             state.SideToMove.Opponent(),
             state.MovesCount + 1,
             move);
