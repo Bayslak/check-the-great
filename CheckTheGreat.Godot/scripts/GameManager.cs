@@ -1,10 +1,13 @@
 using System;
+using System.IO;
 using CheckTheGreat.AI.Evaluation;
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches;
+using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Matches;
 using CheckTheGreat.Domain.Rules;
 using Godot;
+using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
 
@@ -22,7 +25,7 @@ public partial class GameManager : Node
 
     private Level _currentLevel;
 
-    public MatchController Match;
+    public MatchFacade Match;
     public MatchSettings MatchSettings;
     
     public override void _Ready()
@@ -59,18 +62,20 @@ public partial class GameManager : Node
         {
             case GameState.Initialization:
                 StartLevel();
-                ChangeGameState(GameState.PiecesPlacement);
+                ChangeGameState(GameState.PiecesInitialization);
+                break;
+            case GameState.PiecesInitialization:
+                _pieceManager.InitializePieces(_currentLevel, Match.GetState());
                 break;
             case GameState.PiecesPlacement:
-                _pieceManager.InitializePieces(_currentLevel);
-                //_playerPiecePlacer.Enable(2, _currentLevel.StartingTiles);
-                //_boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
+                _playerPiecePlacer.Enable(_currentLevel.StartingTiles, _currentLevel.Friendlies);
+                _boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
                 break;
             case GameState.Level:
                 _turnManager.Enable(this, _boardManager, _pieceManager);
                 break;
             case GameState.GameOver:
-                var gameOutcome = Match.GetOutcome();
+                var gameOutcome = Match.GetStatus().Outcome.Winner;
                 EndTheGame(gameOutcome);
                 break;
         }
@@ -80,7 +85,7 @@ public partial class GameManager : Node
 
     private void HandlePiecesInitialized()
     {
-        ChangeGameState(GameState.Level);
+        ChangeGameState(GameState.PiecesPlacement);
     }
 
     private void ExitState(GameState exitedState)
@@ -88,7 +93,7 @@ public partial class GameManager : Node
         switch (exitedState)
         {
             case GameState.PiecesPlacement:
-                //_boardManager.DeHighlightTiles();
+                _boardManager.DeHighlightTiles();
                 //_playerPiecePlacer.Disable();
                 break;
             case GameState.Level:
@@ -99,26 +104,30 @@ public partial class GameManager : Node
     
     private void StartLevel()
     {
-        var gameState = InitialPositionFactory.CreateStandard();
-        var gameLevel = Level.LoadFromGameState(gameState);
+        string levelJson = File.ReadAllText("resources/level_test.json");
+        var level = Level.LoadFromJson(levelJson);
+
+        var gameState = Level.GenerateGameStateFromLevel(level);
+        //var gameState = InitialPositionFactory.CreateStandard();
+        //var gameLevel = Level.LoadFromGameState(gameState);
         
         MatchSettings = new MatchSettings(
             WhiteController: ControllerType.Human,
             BlackController: ControllerType.Cpu);
+
+        var rules = new GameRulesFacade();
+        var settings = new MatchSettings(
+            WhiteController: ControllerType.Human,
+            BlackController: ControllerType.Cpu);
         
-        var rules = new GameRules();
-        
-        Match = new MatchController(
+        Match = new MatchFacade(
             gameState,
             rules,
-            MatchSettings,
+            settings,
             whiteAi: new MinimaxAi(rules, new Evaluator()),
             blackAi: new MinimaxAi(rules, new Evaluator()));
         
-        //string levelJson = File.ReadAllText("resources/level_test.json");
-        //var level = Level.LoadFromJson(levelJson);
-        _currentLevel = gameLevel;
-        
+        _currentLevel = level;
         _boardManager.InitializeBoard(_currentLevel);
         //_pieceManager.InitializePieces(level);
     }
@@ -128,29 +137,45 @@ public partial class GameManager : Node
         ChangeGameState(GameState.Level);
     }
 
-    public void UseMoveResult(MoveResult moveResult)
+    public void UseMoveResult(TurnResultDto turnMoveResult)
     {
-        var fromPosition = new CellPosition(moveResult.Move.From.X + 1, moveResult.Move.From.Y + 1);
-        var toPosition = new CellPosition(moveResult.Move.To.X + 1, moveResult.Move.To.Y + 1);
+        var fromPosition = new CellPosition(turnMoveResult.Move.From.X + 1, turnMoveResult.Move.From.Y + 1);
+        var toPosition = new CellPosition(turnMoveResult.Move.To.X + 1, turnMoveResult.Move.To.Y + 1);
 
-        switch (moveResult.Move.Mode)
+        if (turnMoveResult.Kind is MoveKind.Castling)
         {
-            case MoveMode.MoveOnly:
-                _pieceManager.MovePiece(fromPosition, toPosition);
-                break;
-            case MoveMode.CaptureOnly:
-            case MoveMode.MoveOrCapture:
-                _pieceManager.MovePieceOrCapture(fromPosition, toPosition);
-                break;
-            default:
-                GD.PrintErr($"Unknown move mode: {moveResult.Move.Mode}. Rotty didn't implemented it.");
-                break;
+            foreach (var boardChangeDto in turnMoveResult.Changes)
+            {
+                _pieceManager.MovePiece(boardChangeDto.PieceId, CellPosition.FromSquareDto(boardChangeDto.From),
+                    CellPosition.FromSquareDto(boardChangeDto.To));
+            }
         }
 
+        if (turnMoveResult.Kind is MoveKind.Capture or MoveKind.DoubleStep or MoveKind.Normal)
+        {
+            foreach (var boardChangeDto in turnMoveResult.Changes)
+            {
+                switch (boardChangeDto.Kind)
+                {
+                    case BoardChangeKind.Moved: 
+                        _pieceManager.MovePiece(boardChangeDto.PieceId, fromPosition, toPosition);
+                        break;
+                    case BoardChangeKind.Captured:
+                        //_pieceManager.MovePieceOrCapture(fromPosition, toPosition);
+                        _pieceManager.CaptureAPiece(boardChangeDto.PieceId, toPosition);
+                        break;
+                    case BoardChangeKind.Promoted:
+                    //not implemented yet
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+            }
+        }
+        
         // Check game outcome now?
-        var gameOutcome = Match.GetOutcome();
+        var gameOutcome = Match.GetStatus().Outcome;
 
-        if (gameOutcome is not GameOutcome.Ongoing)
+        if (gameOutcome.IsOver)
         {
             ChangeGameState(GameState.GameOver);
         }
@@ -160,7 +185,7 @@ public partial class GameManager : Node
         }
     }
 
-    private void EndTheGame(GameOutcome gameOutcome)
+    private void EndTheGame(Side? gameOutcome)
     {
         _endGamePanel.ShowEndGameLabel(gameOutcome);
     }

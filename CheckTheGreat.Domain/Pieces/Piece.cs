@@ -1,10 +1,16 @@
-﻿using CheckTheGreat.Domain.Board;
-using CheckTheGreat.Domain.Matches;
+﻿using CheckTheGreat.Domain.Matches;
+using CheckTheGreat.Domain.Pieces.Movement;
 
 namespace CheckTheGreat.Domain.Pieces;
 
-public abstract record Piece(int Id, Side Owner)
+public sealed record Piece(
+    int Id,
+    Side Owner,
+    PieceType Type,
+    IReadOnlyList<IMovePattern> Patterns,
+    PieceAbility Abilities = PieceAbility.None)
 {
-    public abstract PieceType GetPieceType();
-    public abstract IReadOnlyList<Move> GetCandidateMoves(GameState state, Square fromSq);
+    public bool HasMoved { get; init; }
+
+    public bool Has(PieceAbility ability) => (Abilities & ability) == ability;
 }

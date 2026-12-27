@@ -2,7 +2,9 @@
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
+using CheckTheGreat.Domain.Pieces;
 
 namespace CheckTheGreat.Godot.scripts;
 
@@ -58,7 +60,7 @@ public class Level
             var pieceInitialization = new PieceInitialization()
             {
                 Id = kvp.Value.Id.ToString(),
-                PieceTypeJson = kvp.Value.GetPieceType().ToString(),
+                PieceTypeJson = kvp.Value.Type.ToString(),
                 StartingPositionJson = startingPositionJson
             };
 
@@ -73,8 +75,8 @@ public class Level
             LevelName = "Hello",
             Columns = gameState.Board.Width,
             Rows = gameState.Board.Height,
-            Enemies = enemies.ToArray(),
-            Friendlies = friendlies.ToArray(),
+            Enemies = [.. enemies],
+            Friendlies = [.. friendlies],
             StartingTilesJson = [],
             EmptyTilesJson = []
         };
@@ -83,5 +85,22 @@ public class Level
         level.SetStartingTilesFromJson();
 
         return level;
+    }
+
+    public static Domain.Matches.GameState GenerateGameStateFromLevel(Level level)
+    {
+        var holes = level.EmptyTiles.Select(emptyTile => new Square(emptyTile.Col - 1, emptyTile.Row - 1)).ToList();
+
+        var factory = new StandardPieceFactory();
+        var board = new Domain.Board.Board(level.Columns, level.Rows, holes);
+        var pieces = new Dictionary<Square, Domain.Pieces.Piece>();
+        var id = 1;
+
+        foreach (var enemy in level.Enemies)
+        {
+            pieces.Add(new Square(enemy.StartingPosition.Col - 1, enemy.StartingPosition.Row - 1), factory.Create(enemy.PieceType, id++, Side.Black));
+        }
+        
+        return new Domain.Matches.GameState(board, pieces, Side.White);
     }
 }

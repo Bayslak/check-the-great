@@ -6,4 +6,5 @@ public sealed record MoveResult(
     GameState StateAfter,
     Move Move,
     Piece MovingPiece,
-    Piece? CapturedPiece);
+    Piece? CapturedPiece,
+    IReadOnlyList<BoardChange> Changes);

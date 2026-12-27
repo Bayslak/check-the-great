@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://boi4to6s2o63h"]
+
+[ext_resource type="Script" uid="uid://dlqcteo8etv6y" path="res://scripts/PieceAvaiableTypeLabel.cs" id="1_2rywe"]
+
+[node name="piece_avaiable_type_label" type="HBoxContainer" unique_id=1319012121 node_paths=PackedStringArray("_label")]
+offset_right = 117.0
+offset_bottom = 23.0
+script = ExtResource("1_2rywe")
+_label = NodePath("text")
+
+[node name="text" type="Label" parent="." unique_id=887971763]
+layout_mode = 2
+text = "Piece_Type - 10"
+horizontal_alignment = 1

@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://ck4dvymj3q75l" path="res://scripts/Camera.cs" id="17_muem4"]
 [ext_resource type="Script" uid="uid://qmnjvkngyuvg" path="res://scripts/PlayerPiecePlacer.cs" id="18_0ld40"]
 [ext_resource type="Script" uid="uid://csepucdwr8ar3" path="res://scripts/TurnManager.cs" id="18_gqmmt"]
+[ext_resource type="PackedScene" uid="uid://bcy46wv2wrpw0" path="res://scenes/player_piece_placer_ui.tscn" id="20_jscy8"]
 
 [node name="main" type="Node2D" unique_id=520177350]
 
@@ -57,11 +58,14 @@ BoardManager = NodePath("../board_manager")
 [node name="turn_manager" type="Node2D" parent="." unique_id=1078144745]
 script = ExtResource("18_gqmmt")
 
-[node name="player_piece_placer" type="Node2D" parent="." unique_id=462330111 node_paths=PackedStringArray("_gameManager", "_boardManager", "_pieceManager")]
+[node name="player_piece_placer" type="Node2D" parent="." unique_id=462330111 node_paths=PackedStringArray("_gameManager", "_boardManager", "_pieceManager", "_ui")]
 script = ExtResource("18_0ld40")
 _gameManager = NodePath("../game_manager")
 _boardManager = NodePath("../board_manager")
 _pieceManager = NodePath("../piece_manager")
+_ui = NodePath("../player_piece_placer_ui")
+
+[node name="player_piece_placer_ui" parent="." unique_id=1840083368 instance=ExtResource("20_jscy8")]
 
 [node name="end_game_panel" parent="." unique_id=838966763 instance=ExtResource("1_yc10j")]
 

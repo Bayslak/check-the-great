@@ -1,48 +1,45 @@
 ﻿using CheckTheGreat.AI.Evaluation;
 using CheckTheGreat.Domain.Matches;
+using CheckTheGreat.Domain.Pieces;
 using CheckTheGreat.Domain.Rules;
 
 namespace CheckTheGreat.AI.Search;
 
-public sealed class MinimaxAi(IGameRules rules, IEvaluator evaluator)
+/// <summary>
+/// Negamax with alpha-beta pruning, move ordering, and iterative deepening.
+/// Cancellation throws <see cref="OperationCanceledException"/>; an exhausted node budget returns the last completed depth.
+/// </summary>
+public sealed class MinimaxAi(IGameRulesFacade rules, IEvaluator evaluator) : IMoveSelector
 {
-    // Nessuno stato di ricerca condiviso: ogni chiamata usa il proprio contesto.
-    // CancellationToken interrompe con OperationCanceledException.
-    // MaxNodes esaurito restituisce l'ultima profondità completata.
+    private const float MateScore = 1_000_000f;
+
     public SearchResult ChooseMove(GameState state, SearchOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         options ??= new SearchOptions();
         if (options.MaxDepth < 1 || options.MaxDepth > 64 || options.MaxNodes < 1)
-        {
             throw new ArgumentOutOfRangeException(nameof(options));
-        }
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var outcome = rules.GetOutcome(state);
-        if (outcome != GameOutcome.Ongoing)
-        {
-            return new SearchResult(null, TerminalScore(outcome), 0, 0);
-        }
-
         var moves = rules.GetLegalMoves(state);
+        var outcome = rules.GetOutcome(state, moves);
 
-        if (moves.Count == 0)
-        {
-            throw new InvalidOperationException("Esito e mosse incoerenti.");
-        }
+        if (outcome.IsOver)
+            return new SearchResult(null, TerminalScore(outcome, state.SideToMove, 0), 0, 0);
 
+        var orderedRootMoves = OrderMoves(state, moves, pvMove: null);
         var search = new SearchContext(rules, evaluator, options, cancellationToken);
-
-        // Fallback move with not calculated score
-        var best = new SearchResult(moves[0], float.NaN, 0, 0);
+        var best = new SearchResult(orderedRootMoves[0], float.NaN, 0, 0);
 
         for (var depth = 1; depth <= options.MaxDepth; depth++)
         {
             try
             {
-                var (move, score) = search.Root(state, moves, depth);
+                if (best.Move is { } pvMove)
+                    PromotePvMove(orderedRootMoves, pvMove);
+
+                var (move, score) = search.Root(state, orderedRootMoves, depth);
                 best = new SearchResult(move, score, depth, search.Nodes);
             }
             catch (NodeBudgetExceededException)
@@ -54,104 +51,155 @@ public sealed class MinimaxAi(IGameRules rules, IEvaluator evaluator)
         return best with { VisitedNodes = search.Nodes };
     }
 
-    private static float TerminalScore(GameOutcome gameOutcome) => gameOutcome switch
+    private static Move[] OrderMoves(GameState state, IReadOnlyList<Move> moves, Move? pvMove)
     {
-        GameOutcome.ComputerWin => float.PositiveInfinity,
-        GameOutcome.HumanWin => float.NegativeInfinity,
-        GameOutcome.Draw => 0,
-        _ => throw new ArgumentException("La partita non è finita.")
-    };
+        var count = moves.Count;
+        var ordered = new Move[count];
+        var scores = new int[count];
 
-    private sealed class NodeBudgetExceededException : Exception
-    {
+        for (var i = 0; i < count; i++)
+        {
+            var move = moves[i];
+            ordered[i] = move;
+            scores[i] = pvMove is { } pv && move == pv
+                ? int.MaxValue
+                : ScoreMove(state, move);
+        }
+
+        Array.Sort(scores, ordered);
+        Array.Reverse(ordered);
+        return ordered;
     }
 
-    private sealed class SearchContext(IGameRules rules, IEvaluator evaluator, SearchOptions options, CancellationToken token)
+    private static void PromotePvMove(Move[] moves, Move pvMove)
+    {
+        var index = Array.IndexOf(moves, pvMove);
+        if (index <= 0)
+            return;
+
+        for (var i = index; i > 0; i--)
+            moves[i] = moves[i - 1];
+
+        moves[0] = pvMove;
+    }
+
+    private static int ScoreMove(GameState state, Move move)
+    {
+        var score = 0;
+
+        if (move.Is(MoveKind.Capture))
+        {
+            var victim = state.PieceAt(move.To);
+            var attacker = state.PieceAt(move.From);
+            var victimValue = victim is not null ? PieceOrderValue(victim.Type) : PieceOrderValue(PieceType.Pawn);
+            var attackerValue = attacker is not null ? PieceOrderValue(attacker.Type) : 0;
+            score += 10_000 + victimValue * 10 - attackerValue;
+        }
+
+        if (move.Promotion is { } promotion)
+            score += 9_000 + PieceOrderValue(promotion);
+
+        return score;
+    }
+
+    private static int PieceOrderValue(PieceType type) => type switch
+    {
+        PieceType.Pawn => 100,
+        PieceType.Knight => 320,
+        PieceType.Bishop => 330,
+        PieceType.Rook => 500,
+        PieceType.Queen => 900,
+        PieceType.King => 10_000,
+        _ => 100
+    };
+
+    private static float TerminalScore(MatchOutcome outcome, Side sideToMove, int ply)
+    {
+        if (outcome.Winner is not { } winner)
+            return 0;
+
+        var mate = MateScore - ply;
+        return winner == sideToMove ? mate : -mate;
+    }
+
+    private sealed class NodeBudgetExceededException : Exception;
+
+    private sealed class SearchContext(
+        IGameRulesFacade rules,
+        IEvaluator evaluator,
+        SearchOptions options,
+        CancellationToken token)
     {
         public long Nodes { get; private set; }
 
-        public (Move Move, float Score) Root(GameState state, IReadOnlyList<Move> moves, int depth)
+        public (Move Move, float Score) Root(GameState state, Move[] moves, int depth)
         {
-            var blackPlaying = state.SideToMove == Side.Black;
-            var best = blackPlaying ? float.NegativeInfinity : float.PositiveInfinity;
-
-            var blackLowerLimit = float.NegativeInfinity;
-            var whiteUpperLimit = float.PositiveInfinity;
-
+            var alpha = float.NegativeInfinity;
+            var beta = float.PositiveInfinity;
+            var best = float.NegativeInfinity;
             var chosen = moves[0];
-            var first = true;
 
-            foreach (var move in moves)
+            for (var i = 0; i < moves.Length; i++)
             {
-                var moveResult = rules.ApplyMove(state, move);
-                var score = Search(moveResult.StateAfter, depth - 1, blackLowerLimit, whiteUpperLimit);
+                var move = moves[i];
+                var score = -Search(rules.Execute(state, move).StateAfter, depth - 1, -beta, -alpha, 1);
 
-                if (first || (blackPlaying ? score > best : score < best))
+                if (score > best)
                 {
                     best = score;
                     chosen = move;
-                    first = false;
                 }
 
-                if (blackPlaying)
-                {
-                    blackLowerLimit = Math.Max(blackLowerLimit, best);
-                }
-                else
-                {
-                    whiteUpperLimit = Math.Min(whiteUpperLimit, best);
-                }
-
-                if (blackLowerLimit >= whiteUpperLimit)
-                {
-                    break;
-                }
+                alpha = Math.Max(alpha, best);
             }
 
             return (chosen, best);
         }
 
-        private float Search(GameState state, int depth, float cpuLowerLimit, float playerUpperLimit)
+        private float Search(GameState state, int depth, float alpha, float beta, int ply)
         {
             token.ThrowIfCancellationRequested();
             if (Nodes >= options.MaxNodes)
-            {
                 throw new NodeBudgetExceededException();
-            }
 
             Nodes++;
 
-            var outcome = rules.GetOutcome(state);
-            if (outcome != GameOutcome.Ongoing)
-            {
-                return TerminalScore(outcome);
-            }
-
             if (depth == 0)
+                return EvaluateLeaf(state);
+
+            var moves = rules.GetLegalMoves(state);
+            var outcome = rules.GetOutcome(state, moves);
+
+            if (outcome.IsOver)
+                return TerminalScore(outcome, state.SideToMove, ply);
+
+            var ordered = moves.Count > 1 ? OrderMoves(state, moves, pvMove: null) : null;
+            var count = moves.Count;
+            var best = float.NegativeInfinity;
+
+            for (var i = 0; i < count; i++)
             {
-                var value = evaluator.Evaluate(state);
-                if (float.IsNaN(value) || float.IsInfinity(value))
-                {
-                    throw new InvalidOperationException("L'evaluator deve restituire un valore finito.");
-                }
+                var move = ordered is not null ? ordered[i] : moves[i];
+                var score = -Search(rules.Execute(state, move).StateAfter, depth - 1, -beta, -alpha, ply + 1);
 
-                return value;
-            }
+                best = Math.Max(best, score);
+                alpha = Math.Max(alpha, score);
 
-            var maximize = state.SideToMove == Side.Black;
-            var best = maximize ? float.NegativeInfinity : float.PositiveInfinity;
-
-            foreach (var move in rules.GetLegalMoves(state))
-            {
-                var moveResult = rules.ApplyMove(state, move);
-                var value = Search(moveResult.StateAfter, depth - 1, cpuLowerLimit, playerUpperLimit);
-                best = maximize ? Math.Max(best, value) : Math.Min(best, value);
-                if (maximize) cpuLowerLimit = Math.Max(cpuLowerLimit, best);
-                else playerUpperLimit = Math.Min(playerUpperLimit, best);
-                if (cpuLowerLimit >= playerUpperLimit) break;
+                if (alpha >= beta)
+                    break;
             }
 
             return best;
+        }
+
+        private float EvaluateLeaf(GameState state)
+        {
+            var value = evaluator.Evaluate(state);
+
+            if (float.IsNaN(value) || float.IsInfinity(value))
+                throw new InvalidOperationException("The evaluator must return a finite value.");
+
+            return value;
         }
     }
 }
