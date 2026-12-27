@@ -96,7 +96,7 @@ public partial class TurnManager : Node2D
                 if (moves == null) // ti odio rotty?
                     return;
 
-                if (_possibleMoves.All(m => m.Value.All(mv => mv.Kind == MoveKind.Promotion)))
+                if (moves.Count > 1)
                 {
                     _pendingPromotion = moves;
                     _promotionPanel.CanvasLayer.Show();

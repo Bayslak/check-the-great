@@ -165,6 +165,10 @@ public partial class PieceManager : Node
     public void PromotePiece(int pieceId, PieceType? newType)
     {
         var promotedPiece = Pieces.Values.FirstOrDefault(p => p.Id == pieceId);
-        promotedPiece?.SetSprite(GuessTexture(newType ?? PieceType.Queen, Side.White));
+
+        if (promotedPiece == null)
+            return;
+
+        promotedPiece.SetSprite(GuessTexture(newType ?? PieceType.Queen, promotedPiece.House));
     }
 }

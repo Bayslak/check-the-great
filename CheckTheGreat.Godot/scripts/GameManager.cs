@@ -139,40 +139,27 @@ public partial class GameManager : Node
 
     public void UseMoveResult(TurnResultDto turnMoveResult)
     {
-        var fromPosition = new CellPosition(turnMoveResult.Move.From.X + 1, turnMoveResult.Move.From.Y + 1);
-        var toPosition = new CellPosition(turnMoveResult.Move.To.X + 1, turnMoveResult.Move.To.Y + 1);
-
-        if (turnMoveResult.Kind is MoveKind.Castling)
+        foreach (var change in turnMoveResult.Changes)
         {
-            foreach (var boardChangeDto in turnMoveResult.Changes)
+            var from = CellPosition.FromSquareDto(change.From);
+            var to = CellPosition.FromSquareDto(change.To);
+
+            switch (change.Kind)
             {
-                _pieceManager.MovePiece(boardChangeDto.PieceId, CellPosition.FromSquareDto(boardChangeDto.From),
-                    CellPosition.FromSquareDto(boardChangeDto.To));
+                case BoardChangeKind.Moved:
+                    _pieceManager.MovePiece(change.PieceId, from, to);
+                    break;
+                case BoardChangeKind.Captured:
+                    _pieceManager.CaptureAPiece(change.PieceId, from);
+                    break;
+                case BoardChangeKind.Promoted:
+                    _pieceManager.PromotePiece(change.PieceId, change.NewType);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
             }
         }
 
-        if (turnMoveResult.Kind is MoveKind.Capture or MoveKind.DoubleStep or MoveKind.Normal or MoveKind.Promotion)
-        {
-            foreach (var boardChangeDto in turnMoveResult.Changes)
-            {
-                switch (boardChangeDto.Kind)
-                {
-                    case BoardChangeKind.Moved: 
-                        _pieceManager.MovePiece(boardChangeDto.PieceId, fromPosition, toPosition);
-                        break;
-                    case BoardChangeKind.Captured:
-                        //_pieceManager.MovePieceOrCapture(fromPosition, toPosition);
-                        _pieceManager.CaptureAPiece(boardChangeDto.PieceId, toPosition);
-                        break;
-                    case BoardChangeKind.Promoted:
-                        _pieceManager.PromotePiece(boardChangeDto.PieceId, boardChangeDto.NewType);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-            }
-        }
-        
         // Check game outcome now?
         var gameOutcome = Match.GetStatus().Outcome;
 
