@@ -54,4 +54,12 @@ public sealed class GameState
         var copy = new Dictionary<Square, Piece>(_pieces) { [square] = piece };
         return new GameState(Board, copy, SideToMove, MovesCount, LastMove);
     }
+
+    public void AddPiece(Square square, Piece piece)
+    {
+        ArgumentNullException.ThrowIfNull(piece);
+
+        if (!_pieces.TryAdd(square, piece))
+            throw new ArgumentException("The square already has a piece on it.");
+    }
 }

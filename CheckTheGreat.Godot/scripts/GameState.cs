@@ -3,7 +3,8 @@
 public enum GameState
 {
     Initialization,
+    PiecesInitialization,
     PiecesPlacement,
     Level,
-    GameOver
+    GameOver,
 }

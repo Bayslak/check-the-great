@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using CheckTheGreat.AI.Evaluation;
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches;
@@ -61,12 +62,14 @@ public partial class GameManager : Node
         {
             case GameState.Initialization:
                 StartLevel();
-                ChangeGameState(GameState.PiecesPlacement);
+                ChangeGameState(GameState.PiecesInitialization);
+                break;
+            case GameState.PiecesInitialization:
+                _pieceManager.InitializePieces(_currentLevel, Match.GetState());
                 break;
             case GameState.PiecesPlacement:
-                _pieceManager.InitializePieces(_currentLevel, Match.GetState());
-                //_playerPiecePlacer.Enable(2, _currentLevel.StartingTiles);
-                //_boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
+                _playerPiecePlacer.Enable(2, _currentLevel.StartingTiles);
+                _boardManager.HighlightStartingTiles(_currentLevel.StartingTiles);
                 break;
             case GameState.Level:
                 _turnManager.Enable(this, _boardManager, _pieceManager);
@@ -82,7 +85,7 @@ public partial class GameManager : Node
 
     private void HandlePiecesInitialized()
     {
-        ChangeGameState(GameState.Level);
+        ChangeGameState(GameState.PiecesPlacement);
     }
 
     private void ExitState(GameState exitedState)
@@ -90,7 +93,7 @@ public partial class GameManager : Node
         switch (exitedState)
         {
             case GameState.PiecesPlacement:
-                //_boardManager.DeHighlightTiles();
+                _boardManager.DeHighlightTiles();
                 //_playerPiecePlacer.Disable();
                 break;
             case GameState.Level:
@@ -101,8 +104,12 @@ public partial class GameManager : Node
     
     private void StartLevel()
     {
-        var gameState = InitialPositionFactory.CreateStandard();
-        var gameLevel = Level.LoadFromGameState(gameState);
+        string levelJson = File.ReadAllText("resources/level_test.json");
+        var level = Level.LoadFromJson(levelJson);
+
+        var gameState = Level.GenerateGameStateFromLevel(level);
+        //var gameState = InitialPositionFactory.CreateStandard();
+        //var gameLevel = Level.LoadFromGameState(gameState);
         
         MatchSettings = new MatchSettings(
             WhiteController: ControllerType.Human,
@@ -120,10 +127,7 @@ public partial class GameManager : Node
             whiteAi: new MinimaxAi(rules, new Evaluator()),
             blackAi: new MinimaxAi(rules, new Evaluator()));
         
-        //string levelJson = File.ReadAllText("resources/level_test.json");
-        //var level = Level.LoadFromJson(levelJson);
-        _currentLevel = gameLevel;
-        
+        _currentLevel = level;
         _boardManager.InitializeBoard(_currentLevel);
         //_pieceManager.InitializePieces(level);
     }

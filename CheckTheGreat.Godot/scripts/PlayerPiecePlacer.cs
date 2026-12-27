@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Pieces;
 using Godot;
+using Microsoft.VisualBasic;
 using Side = CheckTheGreat.Domain.Matches.Side;
 
 namespace CheckTheGreat.Godot.scripts;
@@ -17,6 +19,7 @@ public partial class PlayerPiecePlacer : Node2D
     private int _numberOfPiecesPlaced;
     
     private HashSet<CellPosition> _startingTiles;
+    private int _startingId = 999;
 
     public override void _Input(InputEvent @event)
     {
@@ -29,6 +32,9 @@ public partial class PlayerPiecePlacer : Node2D
 
         if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed && !mouseEvent.IsEcho()) // study IsEcho()
         {
+            PlacePiece();
+            //@event.Dispose();
+            
             if (NumberOfPiecesToPlace == _numberOfPiecesPlaced)
                 Disable();
         }
@@ -41,6 +47,7 @@ public partial class PlayerPiecePlacer : Node2D
         
         NumberOfPiecesToPlace = numberOfPiecesToPlace;
         _numberOfPiecesPlaced = 0;
+        _startingId = 999;
     }
 
     public override void _Process(double d)
@@ -56,5 +63,29 @@ public partial class PlayerPiecePlacer : Node2D
         // I dont like calling GameManager methods
         _gameManager.PlayerPiecePlacerDisabled();
         _startingTiles = null;
+    }
+    
+    private void PlacePiece()
+    {
+        if (_boardManager.HoveredCell == null)
+        {
+            GD.PrintErr("Wtf you doing bro?");
+            return;
+        }
+        
+        var position = _boardManager.GetCellPositionByCell(_boardManager.HoveredCell);
+
+        if (!_startingTiles.Contains(position))
+        {
+            GD.PrintErr("You can't here bro.");
+            return;
+        }
+        
+        _pieceManager.SpawnPawn(_startingId, position, PieceType.King, Side.White);
+
+        var factory = new StandardPieceFactory(); // think of something different here, i dont like initializing a factory every time i place a piece
+        _gameManager.Match.AddPlayerPiece(new Square(position.Col - 1, position.Row - 1), factory.Create(PieceType.King, _startingId, Side.White));
+        _numberOfPiecesPlaced++;
+        _startingId++;
     }
 }

@@ -1,7 +1,9 @@
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Application.Matches.Mappers;
+using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
+using CheckTheGreat.Domain.Pieces;
 using CheckTheGreat.Domain.Rules;
 
 namespace CheckTheGreat.Application.Matches;
@@ -77,6 +79,11 @@ public sealed class MatchFacade(
         }
     }
 
+    public void AddPlayerPiece(Square square, Piece piece)
+    {
+        match.CurrentGameState.AddPiece(square, piece);
+    }
+
     private GameState EnsureTurn(ControllerType expectedController)
     {
         var state = match.CurrentGameState;
@@ -141,4 +148,5 @@ public sealed class MatchFacade(
 
     private MatchStatusDto BuildStatus(GameState state) =>
         _mapper.ToStatusDto(rules.GetOutcome(state), state.SideToMove, settings.ControllerFor(state.SideToMove));
+    
 }

@@ -23,7 +23,24 @@
 	"6,2",
 	"7,2",
     "8,2"
-  ],
+  ], 
+	"frendlies" : [
+		{
+			"piece_type": "King"
+		},
+		{
+			"piece_type": "Knight"
+		},
+		{
+			"piece_type": "Knight"
+		},
+		{
+			"piece_type": "Pawn"
+		},
+		{
+			"piece_type": "Pawn"
+		}
+	],
   "enemies" : [
 	{
 	  "piece_type": "Rook",

@@ -34,8 +34,8 @@ _playerPiecePlacer = NodePath("../player_piece_placer")
 
 [node name="board_manager" type="Node2D" parent="." unique_id=505502747 node_paths=PackedStringArray("PieceManager")]
 script = ExtResource("1_sugp2")
-_boardPrefab = ExtResource("1_o5qli")
 PieceManager = NodePath("../piece_manager")
+_boardPrefab = ExtResource("1_o5qli")
 
 [node name="piece_manager" type="Node" parent="." unique_id=1503732883 node_paths=PackedStringArray("BoardManager")]
 script = ExtResource("3_jyhfs")
