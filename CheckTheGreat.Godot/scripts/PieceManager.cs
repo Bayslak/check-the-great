@@ -161,4 +161,10 @@ public partial class PieceManager : Node
         Pieces.Remove(piecePosition);
         pieceCaptured.QueueFree();
     }
+
+    public void PromotePiece(int pieceId)
+    {
+        var promotedPiece = Pieces.Values.FirstOrDefault(p => p.Id == pieceId);
+        promotedPiece?.SetSprite(GuessTexture(PieceType.Queen, Side.White));
+    }
 }

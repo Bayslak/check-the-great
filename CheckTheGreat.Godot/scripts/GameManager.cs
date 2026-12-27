@@ -104,7 +104,7 @@ public partial class GameManager : Node
     
     private void StartLevel()
     {
-        string levelJson = File.ReadAllText("resources/level_test.json");
+        string levelJson = File.ReadAllText("resources/level_test_promotion.json");
         var level = Level.LoadFromJson(levelJson);
 
         var gameState = Level.GenerateGameStateFromLevel(level);
@@ -151,7 +151,7 @@ public partial class GameManager : Node
             }
         }
 
-        if (turnMoveResult.Kind is MoveKind.Capture or MoveKind.DoubleStep or MoveKind.Normal)
+        if (turnMoveResult.Kind is MoveKind.Capture or MoveKind.DoubleStep or MoveKind.Normal or MoveKind.Promotion)
         {
             foreach (var boardChangeDto in turnMoveResult.Changes)
             {
@@ -165,7 +165,8 @@ public partial class GameManager : Node
                         _pieceManager.CaptureAPiece(boardChangeDto.PieceId, toPosition);
                         break;
                     case BoardChangeKind.Promoted:
-                    //not implemented yet
+                        _pieceManager.PromotePiece(boardChangeDto.PieceId);
+                        break;
                     default:
                         throw new ArgumentOutOfRangeException();
                 }

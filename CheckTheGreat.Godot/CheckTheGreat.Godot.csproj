@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Content Include="resources\level_test.json" />
+    <Content Include="resources\level_test_promotion.json" />
   </ItemGroup>
 
   <ItemGroup>

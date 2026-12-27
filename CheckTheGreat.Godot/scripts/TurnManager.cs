@@ -1,6 +1,7 @@
 ﻿#nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Board;
@@ -21,7 +22,7 @@ public partial class TurnManager : Node2D
 
     private Piece? _selectedPiece;
     private CellPosition _selectedPieceStartingPosition;
-    private readonly Dictionary<CellPosition, MoveDto> _possibleMoves = [];
+    private readonly Dictionary<CellPosition, List<MoveDto>> _possibleMoves = [];
 
     public override void _Input(InputEvent @event)
     {
@@ -64,7 +65,13 @@ public partial class TurnManager : Node2D
             foreach (var move in candidateMoves)
             {
                 var cellPosition = new CellPosition(move.To.X + 1, move.To.Y + 1);
-                _possibleMoves.Add(cellPosition, move);
+                var listOfMoves = _possibleMoves.GetValueOrDefault(cellPosition);
+
+                if (listOfMoves != null)
+                    listOfMoves.Add(move);
+                else
+                    _possibleMoves.Add(cellPosition, [move]);
+
                 possibleCellPositions.Add(cellPosition);
             }
             
@@ -79,7 +86,7 @@ public partial class TurnManager : Node2D
                 if (move == null) // ti odio rotty?
                     return;
 
-                var moveResult = _gameManager.Match.PlayHumanMove(move);
+                var moveResult = _gameManager.Match.PlayHumanMove(move.First());
                 _gameManager.UseMoveResult(moveResult);
                 _boardManager.UnsetPossibleMoves();
             }
