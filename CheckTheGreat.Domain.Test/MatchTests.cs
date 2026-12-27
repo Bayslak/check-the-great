@@ -21,7 +21,7 @@ public class MatchTests
     public void AddGameState_WithValidNextState_AppendsAndUpdatesCurrent()
     {
         var initial = new GameStateBuilder().WithSideToMove(Side.White).Build();
-        var move = new Move(new Square(0, 1), new Square(0, 2), MoveMode.MoveOnly);
+        var move = new Move(new Square(0, 1), new Square(0, 2));
         var next = new GameStateBuilder().WithSideToMove(Side.Black).WithMovesCount(1).WithLastMove(move).Build();
 
         var match = new Match(initial);
@@ -45,7 +45,7 @@ public class MatchTests
     public void AddGameState_WithSameSideToMove_ThrowsArgumentException()
     {
         var initial = new GameStateBuilder().WithSideToMove(Side.White).Build();
-        var move = new Move(new Square(0, 1), new Square(0, 2), MoveMode.MoveOnly);
+        var move = new Move(new Square(0, 1), new Square(0, 2));
         var next = new GameStateBuilder().WithSideToMove(Side.White).WithLastMove(move).Build();
         var match = new Match(initial);
 

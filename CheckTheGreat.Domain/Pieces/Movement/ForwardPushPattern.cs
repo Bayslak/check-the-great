@@ -17,7 +17,7 @@ public sealed record ForwardPushPattern : IMovePattern
         if (!state.IsEmpty(single))
             yield break;
 
-        yield return new Move(from, single, MoveMode.MoveOnly);
+        yield return new Move(from, single);
 
         if (!piece.Has(PieceAbility.DoubleStep) || piece.HasMoved)
             yield break;
@@ -25,7 +25,7 @@ public sealed record ForwardPushPattern : IMovePattern
         var dbl = single.Offset(0, forward);
 
         if (state.IsEmpty(dbl))
-            yield return new Move(from, dbl, MoveMode.MoveOnly, MoveKind.DoubleStep);
+            yield return new Move(from, dbl, MoveKind.DoubleStep);
     }
 
     public IEnumerable<Square> GetAttackedSquares(GameState state, Square from, Piece piece) => [];

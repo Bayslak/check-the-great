@@ -15,7 +15,7 @@ public class MatchMapperTests
     [Fact]
     public void ToDto_GameState_MapsBoardPiecesAndLastMove()
     {
-        var lastMove = new Move(new Square(4, 1), new Square(4, 3), MoveMode.MoveOnly, MoveKind.DoubleStep);
+        var lastMove = new Move(new Square(4, 1), new Square(4, 3), MoveKind.DoubleStep);
         var state = new GameStateBuilder()
             .WithBoard(6, 6, holes: [new Square(2, 2)])
             .WithPiece(4, 3, PieceType.Pawn, Side.White, hasMoved: true, id: 7)
@@ -46,7 +46,7 @@ public class MatchMapperTests
     [Fact]
     public void ToTurnResultDto_MapsChangesCheckAndStatus()
     {
-        var move = new Move(new Square(0, 6), new Square(0, 7), MoveMode.MoveOnly, MoveKind.Promotion, PieceType.Queen);
+        var move = new Move(new Square(0, 6), new Square(0, 7), MoveKind.Promotion, PieceType.Queen);
         var stateAfter = new GameStateBuilder()
             .WithPiece(0, 7, PieceType.Queen, Side.White, hasMoved: true, id: 3)
             .WithSideToMove(Side.Black)

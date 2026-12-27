@@ -43,7 +43,7 @@ public sealed class CastlingRule(IAttackDetector attackDetector) : ISpecialMoveR
             if (attackDetector.IsAttacked(state, crossed, opponent) || attackDetector.IsAttacked(state, destination, opponent))
                 continue;
 
-            yield return new Move(from, destination, MoveMode.MoveOnly, MoveKind.Castling);
+            yield return new Move(from, destination, MoveKind.Castling);
         }
     }
 

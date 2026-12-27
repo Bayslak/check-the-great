@@ -13,7 +13,4 @@ public sealed record Piece(
     public bool HasMoved { get; init; }
 
     public bool Has(PieceAbility ability) => (Abilities & ability) == ability;
-
-    [Obsolete(LegacyApi.Message)]
-    public PieceType GetPieceType() => Type;
 }

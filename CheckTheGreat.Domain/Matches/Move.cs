@@ -3,14 +3,6 @@ using CheckTheGreat.Domain.Pieces;
 
 namespace CheckTheGreat.Domain.Matches;
 
-// V2-MIGRATION: MoveMode is only read by the v1 Godot integration; MoveKind replaces it.
-public enum MoveMode
-{
-    MoveOnly,
-    CaptureOnly,
-    MoveOrCapture
-}
-
 [Flags]
 public enum MoveKind
 {
@@ -25,7 +17,6 @@ public enum MoveKind
 public readonly record struct Move(
     Square From,
     Square To,
-    MoveMode Mode,
     MoveKind Kind = MoveKind.Normal,
     PieceType? Promotion = null)
 {

@@ -11,7 +11,7 @@ public sealed record ForwardDiagonalCapturePattern : IMovePattern
     public IEnumerable<Move> GetMoves(GameState state, Square from, Piece piece) =>
         GetAttackedSquares(state, from, piece)
             .Where(target => state.PieceAt(target) is { } occupant && occupant.Owner != piece.Owner)
-            .Select(target => new Move(from, target, MoveMode.CaptureOnly, MoveKind.Capture));
+            .Select(target => new Move(from, target, MoveKind.Capture));
 
     public IEnumerable<Square> GetAttackedSquares(GameState state, Square from, Piece piece)
     {

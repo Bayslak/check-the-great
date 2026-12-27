@@ -10,7 +10,6 @@
 ## Scope & Project Boundaries
 - Backend projects: `CheckTheGreat.Domain`, `CheckTheGreat.AI`, `CheckTheGreat.Application`, `CheckTheGreat.Testing`, `CheckTheGreat.Domain.Test`, `CheckTheGreat.Application.Test`.
 - **Do not modify `CheckTheGreat.Godot`** unless explicitly instructed.
-- Maintain compilation compatibility with `CheckTheGreat.Godot` until the v2 migration is completed (see `docs/v2-migration.md`). Legacy v1 symbols are marked with `[Obsolete(LegacyApi.Message)]`.
 
 ## Architecture & Design Principles
 - Follow **Domain-Driven Design (DDD)**: domain invariants live in the Domain layer; Application orchestrates use cases; AI only depends on Domain.
@@ -27,4 +26,4 @@
 - `CheckTheGreat.Domain/AGENTS.md`
 - `CheckTheGreat.AI/AGENTS.md`
 - `CheckTheGreat.Application/AGENTS.md`
-- `docs/pieces-and-abilities.md` & `docs/v2-migration.md` (written in Italian for the Godot developer)
+- `docs/pieces-and-abilities.md` (written in Italian for the Godot developer)

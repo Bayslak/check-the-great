@@ -93,7 +93,7 @@ public class MatchFacadeTests
             .WithSideToMove(Side.Black)
             .Build();
 
-        var move = new Move(new Square(4, 7), new Square(4, 6), MoveMode.MoveOrCapture);
+        var move = new Move(new Square(4, 7), new Square(4, 6));
         var stateAfter = new GameStateBuilder()
             .WithPiece(4, 0, PieceType.King, Side.White)
             .WithPiece(4, 6, PieceType.King, Side.Black, hasMoved: true)

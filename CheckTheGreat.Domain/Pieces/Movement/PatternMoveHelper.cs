@@ -12,9 +12,9 @@ internal static class PatternMoveHelper
             var occupant = state.PieceAt(target);
 
             if (occupant is null)
-                yield return new Move(from, target, MoveMode.MoveOrCapture);
+                yield return new Move(from, target);
             else if (occupant.Owner != piece.Owner)
-                yield return new Move(from, target, MoveMode.MoveOrCapture, MoveKind.Capture);
+                yield return new Move(from, target, MoveKind.Capture);
         }
     }
 }

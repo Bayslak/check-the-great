@@ -13,7 +13,7 @@ public class EnPassantRuleTests
     [Fact]
     public void GetMoves_AfterAdjacentEnemyDoubleStep_GeneratesEnPassantCapture()
     {
-        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveMode.MoveOnly, MoveKind.DoubleStep);
+        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveKind.DoubleStep);
         var state = new GameStateBuilder()
             .WithPiece(4, 4, PieceType.Pawn, Side.White, hasMoved: true)
             .WithPiece(3, 4, PieceType.Pawn, Side.Black, hasMoved: true)
@@ -31,7 +31,7 @@ public class EnPassantRuleTests
     [Fact]
     public void GetMoves_WhenLastMoveWasNotDoubleStep_ReturnsEmpty()
     {
-        var singleStep = new Move(new Square(3, 5), new Square(3, 4), MoveMode.MoveOnly);
+        var singleStep = new Move(new Square(3, 5), new Square(3, 4));
         var state = new GameStateBuilder()
             .WithPiece(4, 4, PieceType.Pawn, Side.White, hasMoved: true)
             .WithPiece(3, 4, PieceType.Pawn, Side.Black, hasMoved: true)
@@ -47,7 +47,7 @@ public class EnPassantRuleTests
     [Fact]
     public void GetMoves_WhenTargetLacksEnPassantTargetAbility_ReturnsEmpty()
     {
-        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveMode.MoveOnly, MoveKind.DoubleStep);
+        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveKind.DoubleStep);
         var customEnemy = new StandardPieceFactory().Create(PieceType.Pawn, id: 2, Side.Black) with
         {
             Abilities = PieceAbility.None,

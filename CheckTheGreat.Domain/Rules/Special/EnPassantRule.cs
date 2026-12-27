@@ -33,7 +33,7 @@ public sealed class EnPassantRule : ISpecialMoveRule
         if (skipped.Y != from.Y + piece.Owner.Forward() || !state.IsEmpty(skipped))
             yield break;
 
-        yield return new Move(from, skipped, MoveMode.CaptureOnly, MoveKind.Capture | MoveKind.EnPassant);
+        yield return new Move(from, skipped, MoveKind.Capture | MoveKind.EnPassant);
     }
 
     public void Apply(MoveExecutionContext context, Move move)

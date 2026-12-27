@@ -19,7 +19,7 @@ public class PromotionRuleTests
             .Build();
 
         var pawn = state.PieceAt(new Square(0, 6))!;
-        var capture = new Move(new Square(0, 6), new Square(1, 7), MoveMode.CaptureOnly, MoveKind.Capture);
+        var capture = new Move(new Square(0, 6), new Square(1, 7), MoveKind.Capture);
 
         var expanded = _rule.Expand(state, pawn, capture).ToList();
 
@@ -38,7 +38,7 @@ public class PromotionRuleTests
             .Build();
 
         var pawn = state.PieceAt(new Square(0, 5))!;
-        var push = new Move(new Square(0, 5), new Square(0, 6), MoveMode.MoveOnly);
+        var push = new Move(new Square(0, 5), new Square(0, 6));
 
         var expanded = _rule.Expand(state, pawn, push).ToList();
 

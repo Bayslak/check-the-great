@@ -25,7 +25,7 @@ public class MoveExecutorTests
             .WithPiece(7, 0, PieceType.Rook, Side.White, id: 2)
             .Build();
 
-        var castling = new Move(new Square(4, 0), new Square(6, 0), MoveMode.MoveOnly, MoveKind.Castling);
+        var castling = new Move(new Square(4, 0), new Square(6, 0), MoveKind.Castling);
         var result = CreateExecutor().Execute(state, castling);
 
         Assert.Equal(PieceType.King, result.StateAfter.PieceAt(new Square(6, 0))?.Type);
@@ -42,14 +42,14 @@ public class MoveExecutorTests
     [Fact]
     public void Execute_EnPassant_RemovesEnemyPawnFromItsSquareAndMovesAttacker()
     {
-        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveMode.MoveOnly, MoveKind.DoubleStep);
+        var enemyDoubleStep = new Move(new Square(3, 6), new Square(3, 4), MoveKind.DoubleStep);
         var state = new GameStateBuilder()
             .WithPiece(4, 4, PieceType.Pawn, Side.White, hasMoved: true, id: 1)
             .WithPiece(3, 4, PieceType.Pawn, Side.Black, hasMoved: true, id: 2)
             .WithLastMove(enemyDoubleStep)
             .Build();
 
-        var enPassant = new Move(new Square(4, 4), new Square(3, 5), MoveMode.CaptureOnly, MoveKind.Capture | MoveKind.EnPassant);
+        var enPassant = new Move(new Square(4, 4), new Square(3, 5), MoveKind.Capture | MoveKind.EnPassant);
         var result = CreateExecutor().Execute(state, enPassant);
 
         Assert.Null(result.StateAfter.PieceAt(new Square(3, 4)));
@@ -65,7 +65,7 @@ public class MoveExecutorTests
             .WithPiece(0, 6, PieceType.Pawn, Side.White, hasMoved: true, id: 10)
             .Build();
 
-        var promotion = new Move(new Square(0, 6), new Square(0, 7), MoveMode.MoveOnly, MoveKind.Promotion, PieceType.Queen);
+        var promotion = new Move(new Square(0, 6), new Square(0, 7), MoveKind.Promotion, PieceType.Queen);
         var result = CreateExecutor().Execute(state, promotion);
 
         var promoted = result.StateAfter.PieceAt(new Square(0, 7));

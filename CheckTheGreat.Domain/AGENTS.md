@@ -7,7 +7,7 @@ Pure, immutable domain model and chess-variant rules. Must not depend on `AI`, `
 - `Match` (`Matches/Match.cs`): aggregate root holding the ordered list of `GameState` snapshots (`GameStates`, `CurrentGameState`). Enforces invariants on `AddGameState` (non-null `LastMove`, alternating `SideToMove`).
 - `GameState` (`Matches/GameState.cs`): immutable board snapshot (`Board`, `Pieces`, `SideToMove`, `MovesCount`, `LastMove`). Never mutate pieces or dictionaries stored in a `GameState`.
 - `Board` (`Board/Board.cs`): supports arbitrary width/height, holes, and per-side promotion squares (default: farthest existing square per column in the side's forward direction).
-- `Move` (`Matches/Move.cs`): `From`, `To`, `Mode` (v1 legacy), `Kind` (`[Flags] MoveKind`), `Promotion` (`PieceType?`).
+- `Move` (`Matches/Move.cs`): `From`, `To`, `Kind` (`[Flags] MoveKind`), `Promotion` (`PieceType?`).
 - `BoardChange` (`Matches/BoardChange.cs`): ordered atomic visual deltas (`Moved`, `Captured`, `Promoted`) recorded during execution so UI layers do not interpret rules.
 - `MatchOutcome` (`Matches/MatchOutcome.cs`): side-based outcome (`IsOver`, `Winner`, `Reason`). Domain never knows about Human vs CPU.
 
@@ -26,6 +26,3 @@ Pure, immutable domain model and chess-variant rules. Must not depend on `AI`, `
 - `IMoveExecutor` (`MoveExecutor`): executes a move **without validation** (used both after validation and during AI search), updates `HasMoved`, sets `LastMove`, and records `BoardChange` entries via `MoveExecutionContext`.
 - `ILegalMoveFilter` (`LegalMoveFilter`): filters out moves leaving any own `Royal` piece in check.
 - `IOutcomeEvaluator` (`OutcomeEvaluator`) + `IDrawRule` (`StalemateRule`, `MoveLimitRule`): evaluates checkmate and extensible draw conditions.
-
-## Legacy V1 Compatibility
-`GameRules`, `GameOutcome`, `LegacyApi`, `Piece.GetPieceType()`, and `MoveMode` exist only for `CheckTheGreat.Godot` v1 compatibility. Remove them only after Godot migrates (see `docs/v2-migration.md`).

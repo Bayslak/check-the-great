@@ -43,7 +43,7 @@ public class OutcomeEvaluatorTests
     public void Evaluate_MoveLimitReached_ReturnsMoveLimitDraw()
     {
         var state = new GameStateBuilder().WithMovesCount(10).Build();
-        var move = new Move(new Square(0, 0), new Square(0, 1), MoveMode.MoveOrCapture);
+        var move = new Move(new Square(0, 0), new Square(0, 1));
 
         var evaluator = new OutcomeEvaluator(Mock.Of<IAttackDetector>(), [new StalemateRule(), new MoveLimitRule(10)]);
         var outcome = evaluator.Evaluate(state, [move]);
