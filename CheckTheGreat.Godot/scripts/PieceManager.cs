@@ -162,9 +162,9 @@ public partial class PieceManager : Node
         pieceCaptured.QueueFree();
     }
 
-    public void PromotePiece(int pieceId)
+    public void PromotePiece(int pieceId, PieceType? newType)
     {
         var promotedPiece = Pieces.Values.FirstOrDefault(p => p.Id == pieceId);
-        promotedPiece?.SetSprite(GuessTexture(PieceType.Queen, Side.White));
+        promotedPiece?.SetSprite(GuessTexture(newType ?? PieceType.Queen, Side.White));
     }
 }

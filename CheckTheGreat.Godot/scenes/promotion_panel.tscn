@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://lgwmmoo1qtvm"]
+
+[ext_resource type="Script" uid="uid://bv5ow4pv1j6e" path="res://scripts/PromotionPanel.cs" id="1_ove7m"]
+
+[node name="promotion_panel" type="Control" unique_id=112116395 node_paths=PackedStringArray("CanvasLayer", "_promotionsContainer", "_queenButton", "_rookButton", "_bishopButton", "_knightButton")]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ove7m")
+CanvasLayer = NodePath("CanvasLayer")
+_promotionsContainer = NodePath("CanvasLayer/VBoxContainer/vc_promotions")
+_queenButton = NodePath("CanvasLayer/VBoxContainer/vc_promotions/queen_btn")
+_rookButton = NodePath("CanvasLayer/VBoxContainer/vc_promotions/rook_btn")
+_bishopButton = NodePath("CanvasLayer/VBoxContainer/vc_promotions/bishop_btn")
+_knightButton = NodePath("CanvasLayer/VBoxContainer/vc_promotions/knight_btn")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1267093838]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer" unique_id=1116147635]
+offset_left = 499.0
+offset_top = 1.0
+offset_right = 643.0
+offset_bottom = 357.0
+
+[node name="title" type="Label" parent="CanvasLayer/VBoxContainer" unique_id=1059546709]
+layout_mode = 2
+text = "Choose promotion"
+horizontal_alignment = 1
+
+[node name="vc_promotions" type="VBoxContainer" parent="CanvasLayer/VBoxContainer" unique_id=2092380751]
+layout_mode = 2
+
+[node name="queen_btn" type="Button" parent="CanvasLayer/VBoxContainer/vc_promotions" unique_id=53303485]
+layout_mode = 2
+text = "Queen
+"
+
+[node name="rook_btn" type="Button" parent="CanvasLayer/VBoxContainer/vc_promotions" unique_id=169612515]
+layout_mode = 2
+text = "Rook
+
+"
+
+[node name="bishop_btn" type="Button" parent="CanvasLayer/VBoxContainer/vc_promotions" unique_id=1487413295]
+layout_mode = 2
+text = "Bishop
+"
+
+[node name="knight_btn" type="Button" parent="CanvasLayer/VBoxContainer/vc_promotions" unique_id=1625608009]
+layout_mode = 2
+text = "Knight
+"

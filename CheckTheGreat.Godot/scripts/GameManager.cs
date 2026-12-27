@@ -165,7 +165,7 @@ public partial class GameManager : Node
                         _pieceManager.CaptureAPiece(boardChangeDto.PieceId, toPosition);
                         break;
                     case BoardChangeKind.Promoted:
-                        _pieceManager.PromotePiece(boardChangeDto.PieceId);
+                        _pieceManager.PromotePiece(boardChangeDto.PieceId, boardChangeDto.NewType);
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();

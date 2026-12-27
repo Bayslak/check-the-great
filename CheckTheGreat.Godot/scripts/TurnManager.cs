@@ -6,6 +6,7 @@ using CheckTheGreat.AI.Search;
 using CheckTheGreat.Application.Matches.Dtos;
 using CheckTheGreat.Domain.Board;
 using CheckTheGreat.Domain.Matches;
+using CheckTheGreat.Domain.Pieces;
 using Godot;
 using Side = CheckTheGreat.Domain.Matches.Side;
 
@@ -24,9 +25,18 @@ public partial class TurnManager : Node2D
     private CellPosition _selectedPieceStartingPosition;
     private readonly Dictionary<CellPosition, List<MoveDto>> _possibleMoves = [];
 
+    [Export] private PromotionPanel _promotionPanel = null!;
+    private List<MoveDto>? _pendingPromotion;
+
+    public override void _Ready()
+    {
+        _promotionPanel.PieceChosen += HandlePieceChosen;
+        _promotionPanel.CanvasLayer.Hide();
+    }
+
     public override void _Input(InputEvent @event)
     {
-        if(!Enabled || Turn != Turn.Human) return;
+        if(!Enabled || Turn != Turn.Human || _pendingPromotion != null) return;
         
         base._Input(@event);
         
@@ -81,16 +91,28 @@ public partial class TurnManager : Node2D
         {
             if (_selectedPiece != null)
             {
-                _possibleMoves.TryGetValue(position, out var move);
+                _possibleMoves.TryGetValue(position, out var moves);
 
-                if (move == null) // ti odio rotty?
+                if (moves == null) // ti odio rotty?
                     return;
 
-                var moveResult = _gameManager.Match.PlayHumanMove(move.First());
-                _gameManager.UseMoveResult(moveResult);
-                _boardManager.UnsetPossibleMoves();
+                if (_possibleMoves.All(m => m.Value.All(mv => mv.Kind == MoveKind.Promotion)))
+                {
+                    _pendingPromotion = moves;
+                    _promotionPanel.CanvasLayer.Show();
+                    return;
+                }
+
+                PlayMove(moves[0]);
             }
         }
+    }
+
+    private void PlayMove(MoveDto move)
+    {
+        var moveResult = _gameManager.Match.PlayHumanMove(move);
+        _gameManager.UseMoveResult(moveResult);
+        _boardManager.UnsetPossibleMoves();
     }
 
     public void Enable(GameManager gameManager, BoardManager boardManager, PieceManager pieceManager)
@@ -106,6 +128,9 @@ public partial class TurnManager : Node2D
         
         _selectedPiece = null;
         _possibleMoves.Clear();
+        
+        _pendingPromotion = null;
+        _promotionPanel.CanvasLayer.Hide();
     }
 
     public void Disable()
@@ -141,6 +166,16 @@ public partial class TurnManager : Node2D
         
         var moveResult = await _gameManager.Match.PlayCpuMoveAsync(new SearchOptions(MaxDepth: 3));
         _gameManager.UseMoveResult(moveResult);
+    }
+    
+    private void HandlePieceChosen(PieceType type)
+    {
+        if (_pendingPromotion == null) return;
+
+        var move = _pendingPromotion.First(m => m.Promotion == type);
+        _pendingPromotion = null;
+        _promotionPanel.CanvasLayer.Hide();
+        PlayMove(move);
     }
 }
 
