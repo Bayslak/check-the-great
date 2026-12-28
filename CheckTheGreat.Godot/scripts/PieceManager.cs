@@ -28,6 +28,7 @@ public partial class PieceManager : Node
     {
         var pawnSpawned = _piecePrefab.Instantiate<Piece>();
         pawnSpawned.Id = id;
+        pawnSpawned.Type = pieceType;
         
         AddChild(pawnSpawned);
 

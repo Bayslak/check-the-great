@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://coprq5jmgbypn"]
+
+[ext_resource type="Script" uid="uid://beyj1hh0bf55f" path="res://scripts/RightBattlePanel.cs" id="1_atdb7"]
+[ext_resource type="Texture2D" uid="uid://cvi8aa6x77e65" path="res://assets/dark_pawn.png" id="1_xfs12"]
+
+[node name="right_battle_panel" type="CanvasLayer" unique_id=963153851 node_paths=PackedStringArray("_pieceNameLabel", "_pieceTextureRect", "_piecePerkLabel", "_giveUpBtn")]
+script = ExtResource("1_atdb7")
+_pieceNameLabel = NodePath("vbc/vbc_selected_piece/piece_name")
+_pieceTextureRect = NodePath("vbc/vbc_selected_piece/piece_image")
+_piecePerkLabel = NodePath("vbc/vbc_selected_piece/piece_perks")
+_giveUpBtn = NodePath("Button")
+
+[node name="vbc" type="VBoxContainer" parent="." unique_id=644268523]
+offset_left = 512.0
+offset_top = 14.0
+offset_right = 633.0
+offset_bottom = 303.0
+
+[node name="vbc_selected_piece" type="VBoxContainer" parent="vbc" unique_id=885693791]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="piece_name" type="Label" parent="vbc/vbc_selected_piece" unique_id=1123293542]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "SWIFT PAWN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="piece_image" type="TextureRect" parent="vbc/vbc_selected_piece" unique_id=342283877]
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_scale = Vector2(2, 2)
+texture = ExtResource("1_xfs12")
+stretch_mode = 5
+
+[node name="piece_perks" type="Label" parent="vbc/vbc_selected_piece" unique_id=2007094259]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "CAN ALSO STEP DIAGONALLY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Button" type="Button" parent="." unique_id=2016793242]
+offset_left = 512.0
+offset_top = 321.0
+offset_right = 633.0
+offset_bottom = 343.0
+theme_override_font_sizes/font_size = 10
+text = "GIVE UP"

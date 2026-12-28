@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bcy46wv2wrpw0"]
 
 [ext_resource type="Script" uid="uid://0yqj8c6nn7bf" path="res://scripts/PlayerPiecePlacerUi.cs" id="1_p3rw8"]
-[ext_resource type="PackedScene" uid="uid://boi4to6s2o63h" path="res://scenes/piece_avaiable_type_label.tscn" id="2_uk4v6"]
+[ext_resource type="PackedScene" uid="uid://boi4to6s2o63h" path="res://scenes/UI/piece_avaiable_type_label.tscn" id="2_uk4v6"]
 
 [node name="player_piece_placer_ui" type="CanvasLayer" unique_id=1168911931 node_paths=PackedStringArray("_canvas", "_vBoxLabelContainer", "_startButton")]
 script = ExtResource("1_p3rw8")

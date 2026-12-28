@@ -28,6 +28,8 @@ public partial class TurnManager : Node2D
     [Export] private PromotionPanel _promotionPanel = null!;
     private List<MoveDto>? _pendingPromotion;
 
+    [Signal] public delegate void PieceSelectedEventHandler(Piece piece);
+    
     public override void _Ready()
     {
         _promotionPanel.PieceChosen += HandlePieceChosen;
@@ -51,7 +53,7 @@ public partial class TurnManager : Node2D
     {
         if (_boardManager.HoveredCell == null)
         {
-            GD.PrintErr("Wtf you doing bro?");
+            //GD.PrintErr("Wtf you doing bro?");
             return;
         }
         
@@ -64,6 +66,7 @@ public partial class TurnManager : Node2D
             _possibleMoves.Clear();
             
             _selectedPiece = piece;
+            EmitSignalPieceSelected(_selectedPiece);
             _selectedPieceStartingPosition = position;
             
             var candidateMoves = _gameManager.Match

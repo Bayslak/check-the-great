@@ -17,6 +17,8 @@ public partial class GameManager : Node
     [Export] private PieceManager _pieceManager;
     [Export] private TurnManager _turnManager;
     [Export] private EndGamePanel _endGamePanel;
+    
+    [Export] private RightBattlePanel _rightBattlePanel;
 
     public Action<GameState> GameStateChanged;
     public GameState CurrentGameState;
@@ -73,6 +75,7 @@ public partial class GameManager : Node
                 break;
             case GameState.Level:
                 _turnManager.Enable(this, _boardManager, _pieceManager);
+                _rightBattlePanel.Enable();
                 break;
             case GameState.GameOver:
                 var gameOutcome = Match.GetStatus().Outcome.Winner;
@@ -98,6 +101,7 @@ public partial class GameManager : Node
                 break;
             case GameState.Level:
                 _turnManager.Disable();
+                _rightBattlePanel.Disable();
                 break;
         }
     }

@@ -82,7 +82,7 @@ public partial class PlayerPiecePlacer : Node2D
         
         if (_boardManager.HoveredCell == null)
         {
-            GD.PrintErr("Wtf you doing bro?");
+            //GD.PrintErr("Wtf you doing bro?");
             return;
         }
         
