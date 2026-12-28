@@ -2,9 +2,8 @@ using System.Collections.Generic;
 using CheckTheGreat.Domain.Pieces;
 using Godot;
 
-public partial class PromotionPanel : Control
+public partial class PromotionPanel : CanvasLayer
 {
-    [Export] public CanvasLayer CanvasLayer;
     [Export] private VBoxContainer _promotionsContainer;
     [Signal] public delegate void PieceChosenEventHandler(PieceType type);
 

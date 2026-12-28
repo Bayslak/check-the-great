@@ -3,9 +3,8 @@ using System;
 using CheckTheGreat.Domain.Matches;
 using Side = CheckTheGreat.Domain.Matches.Side;
 
-public partial class EndGamePanel : Node2D
+public partial class EndGamePanel : CanvasLayer 
 {
-    private CanvasLayer _canvasLayer;
     [Export] private Label _endGameLabel;
     
     [Export] private Button _restartButton;

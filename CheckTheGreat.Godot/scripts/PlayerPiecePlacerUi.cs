@@ -5,11 +5,10 @@ using CheckTheGreat.Domain.Pieces;
 using CheckTheGreat.Godot.scripts;
 using Godot.Collections;
 
-public partial class PlayerPiecePlacerUi : Node2D
+public partial class PlayerPiecePlacerUi : CanvasLayer
 {
     private PlayerPiecePlacer _playerPiecePlacer;
 
-    [Export] private CanvasLayer _canvas;
     [Export] private VBoxContainer _vBoxLabelContainer;
     [Export] private PackedScene _playerPieceLabel;
     // Do we really need a dictionary?
@@ -23,7 +22,7 @@ public partial class PlayerPiecePlacerUi : Node2D
     
     public void Enable(PlayerPiecePlacer piecePlacer, PieceInitialization[] friendlies)
     {
-        _canvas.Show();
+        Show();
         
         _playerPiecePlacer = piecePlacer;
         _playerAvaiablePiecesLabel.Clear();
@@ -98,7 +97,7 @@ public partial class PlayerPiecePlacerUi : Node2D
 
         _playerAvaiablePiecesLabel.Clear();
         _selectedPieceTypeLabel = null;
-        _canvas.Hide();
+        Hide();
     }
 
     private PieceAvaiableTypeLabel CreateLabelForType(PieceType pieceType, int amount)

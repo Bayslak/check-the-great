@@ -3,29 +3,27 @@
 [ext_resource type="Script" uid="uid://0yqj8c6nn7bf" path="res://scripts/PlayerPiecePlacerUi.cs" id="1_p3rw8"]
 [ext_resource type="PackedScene" uid="uid://boi4to6s2o63h" path="res://scenes/piece_avaiable_type_label.tscn" id="2_uk4v6"]
 
-[node name="player_piece_placer_ui" type="Node2D" unique_id=1840083368 node_paths=PackedStringArray("_canvas", "_vBoxLabelContainer", "_startButton")]
+[node name="player_piece_placer_ui" type="CanvasLayer" unique_id=1168911931 node_paths=PackedStringArray("_canvas", "_vBoxLabelContainer", "_startButton")]
 script = ExtResource("1_p3rw8")
-_canvas = NodePath("CanvasLayer")
-_vBoxLabelContainer = NodePath("CanvasLayer/avaiable_pieces_container/label_container")
+_canvas = NodePath("")
+_vBoxLabelContainer = NodePath("avaiable_pieces_container/label_container")
 _playerPieceLabel = ExtResource("2_uk4v6")
-_startButton = NodePath("CanvasLayer/avaiable_pieces_container/start_btn")
+_startButton = NodePath("avaiable_pieces_container/start_btn")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=144239894]
-
-[node name="avaiable_pieces_container" type="VBoxContainer" parent="CanvasLayer" unique_id=1033734552]
+[node name="avaiable_pieces_container" type="VBoxContainer" parent="." unique_id=1033734552]
 offset_left = 490.0
 offset_top = 5.0
 offset_right = 637.0
 offset_bottom = 359.0
 
-[node name="c_title" type="Label" parent="CanvasLayer/avaiable_pieces_container" unique_id=654894144]
+[node name="c_title" type="Label" parent="avaiable_pieces_container" unique_id=654894144]
 layout_mode = 2
 text = "Pieces avaiable"
 horizontal_alignment = 1
 
-[node name="label_container" type="VBoxContainer" parent="CanvasLayer/avaiable_pieces_container" unique_id=191812245]
+[node name="label_container" type="VBoxContainer" parent="avaiable_pieces_container" unique_id=191812245]
 layout_mode = 2
 
-[node name="start_btn" type="Button" parent="CanvasLayer/avaiable_pieces_container" unique_id=239887664]
+[node name="start_btn" type="Button" parent="avaiable_pieces_container" unique_id=239887664]
 layout_mode = 2
 text = "Start"

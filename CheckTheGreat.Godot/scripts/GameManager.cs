@@ -104,7 +104,7 @@ public partial class GameManager : Node
     
     private void StartLevel()
     {
-        string levelJson = File.ReadAllText("resources/level_test_promotion.json");
+        string levelJson = File.ReadAllText("resources/level_test.json");
         var level = Level.LoadFromJson(levelJson);
 
         var gameState = Level.GenerateGameStateFromLevel(level);

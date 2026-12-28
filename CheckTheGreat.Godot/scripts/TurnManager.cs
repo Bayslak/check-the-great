@@ -31,7 +31,7 @@ public partial class TurnManager : Node2D
     public override void _Ready()
     {
         _promotionPanel.PieceChosen += HandlePieceChosen;
-        _promotionPanel.CanvasLayer.Hide();
+        _promotionPanel.Hide();
     }
 
     public override void _Input(InputEvent @event)
@@ -99,7 +99,7 @@ public partial class TurnManager : Node2D
                 if (moves.Count > 1)
                 {
                     _pendingPromotion = moves;
-                    _promotionPanel.CanvasLayer.Show();
+                    _promotionPanel.Show();
                     return;
                 }
 
@@ -130,7 +130,7 @@ public partial class TurnManager : Node2D
         _possibleMoves.Clear();
         
         _pendingPromotion = null;
-        _promotionPanel.CanvasLayer.Hide();
+        _promotionPanel.Hide();
     }
 
     public void Disable()
@@ -174,7 +174,7 @@ public partial class TurnManager : Node2D
 
         var move = _pendingPromotion.First(m => m.Promotion == type);
         _pendingPromotion = null;
-        _promotionPanel.CanvasLayer.Hide();
+        _promotionPanel.Hide();
         PlayMove(move);
     }
 }
