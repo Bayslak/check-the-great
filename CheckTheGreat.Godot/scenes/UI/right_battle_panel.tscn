@@ -11,14 +11,15 @@ _piecePerkLabel = NodePath("vbc/vbc_selected_piece/piece_perks")
 _giveUpBtn = NodePath("Button")
 
 [node name="vbc" type="VBoxContainer" parent="." unique_id=644268523]
-offset_left = 512.0
-offset_top = 14.0
-offset_right = 633.0
-offset_bottom = 303.0
+offset_left = 506.0
+offset_top = 27.0
+offset_right = 623.0
+offset_bottom = 316.0
 
 [node name="vbc_selected_piece" type="VBoxContainer" parent="vbc" unique_id=885693791]
 layout_mode = 2
 theme_override_constants/separation = 13
+alignment = 2
 
 [node name="piece_name" type="Label" parent="vbc/vbc_selected_piece" unique_id=1123293542]
 layout_mode = 2
@@ -43,9 +44,9 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Button" type="Button" parent="." unique_id=2016793242]
-offset_left = 512.0
-offset_top = 321.0
-offset_right = 633.0
-offset_bottom = 343.0
+offset_left = 506.0
+offset_top = 316.0
+offset_right = 627.0
+offset_bottom = 338.0
 theme_override_font_sizes/font_size = 10
 text = "GIVE UP"

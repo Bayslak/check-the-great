@@ -14,10 +14,16 @@ public partial class RightBattlePanel : CanvasLayer
     public override void _Ready()
     {
         _turnManager.PieceSelected += HandlePieceSelectedEvent;
+        _turnManager.TurnAdvanced += HandleTurnAdvancedEvent;
 
         _giveUpBtn.Pressed += HandleGiveUpBtnPressedEvent;
         
         this.Visible = false;
+    }
+
+    private void HandleTurnAdvancedEvent(Turn turn)
+    {
+        ClearPieceSelection();
     }
 
     private void HandlePieceSelectedEvent(Piece piece)
@@ -32,19 +38,22 @@ public partial class RightBattlePanel : CanvasLayer
         GD.PrintErr("Ahahahah");
     }
 
+    private void ClearPieceSelection()
+    {
+        _pieceNameLabel.Text = "";
+        _pieceTextureRect.Texture = null;
+        _piecePerkLabel.Text = ""; 
+    }
+    
     public void Enable()
     {
         this.Visible = true;
-        _pieceNameLabel.Text = "";
-        _pieceTextureRect.Texture = null;
-        _piecePerkLabel.Text = "";
+        ClearPieceSelection();
     }
 
     public void Disable()
     {
         this.Visible = false;
-        _pieceNameLabel.Text = "";
-        _pieceTextureRect.Texture = null;
-        _piecePerkLabel.Text = "";
+        ClearPieceSelection();
     }
 }

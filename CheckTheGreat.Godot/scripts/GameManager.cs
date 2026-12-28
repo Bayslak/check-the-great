@@ -18,6 +18,7 @@ public partial class GameManager : Node
     [Export] private TurnManager _turnManager;
     [Export] private EndGamePanel _endGamePanel;
     
+    [Export] private TopBattlePanel _topBattlePanel;
     [Export] private RightBattlePanel _rightBattlePanel;
 
     public Action<GameState> GameStateChanged;
@@ -75,6 +76,7 @@ public partial class GameManager : Node
                 break;
             case GameState.Level:
                 _turnManager.Enable(this, _boardManager, _pieceManager);
+                _topBattlePanel.Enable();
                 _rightBattlePanel.Enable();
                 break;
             case GameState.GameOver:
@@ -101,6 +103,7 @@ public partial class GameManager : Node
                 break;
             case GameState.Level:
                 _turnManager.Disable();
+                _topBattlePanel.Disable();
                 _rightBattlePanel.Disable();
                 break;
         }
@@ -108,7 +111,7 @@ public partial class GameManager : Node
     
     private void StartLevel()
     {
-        string levelJson = File.ReadAllText("resources/level_test.json");
+        string levelJson = File.ReadAllText("resources/level_1_first_steps.json");
         var level = Level.LoadFromJson(levelJson);
 
         var gameState = Level.GenerateGameStateFromLevel(level);

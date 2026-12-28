@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dy84abg381rpb"]
+
+[ext_resource type="Script" uid="uid://d2e7s5y2rwm8v" path="res://scripts/TopBattlePanel.cs" id="1_agi1j"]
+
+[node name="top_battle_panel" type="CanvasLayer" unique_id=1814951949 node_paths=PackedStringArray("_turnLabel")]
+script = ExtResource("1_agi1j")
+_turnLabel = NodePath("hbc/turn_label")
+
+[node name="hbc" type="HBoxContainer" parent="." unique_id=1045319201]
+offset_left = 18.0
+offset_right = 596.0
+offset_bottom = 19.90566
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="turn_label" type="Label" parent="hbc" unique_id=1377484994]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "YOUR TURN"

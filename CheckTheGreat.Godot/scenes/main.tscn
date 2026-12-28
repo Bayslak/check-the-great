@@ -23,16 +23,18 @@
 [ext_resource type="Script" uid="uid://csepucdwr8ar3" path="res://scripts/TurnManager.cs" id="18_gqmmt"]
 [ext_resource type="PackedScene" uid="uid://bcy46wv2wrpw0" path="res://scenes/UI/player_piece_placer_ui.tscn" id="20_jscy8"]
 [ext_resource type="PackedScene" uid="uid://lgwmmoo1qtvm" path="res://scenes/UI/promotion_panel.tscn" id="22_pm3ni"]
+[ext_resource type="PackedScene" uid="uid://dy84abg381rpb" path="res://scenes/UI/top_battle_panel.tscn" id="23_og1vs"]
 [ext_resource type="PackedScene" uid="uid://coprq5jmgbypn" path="res://scenes/UI/right_battle_panel.tscn" id="24_y6deb"]
 
 [node name="main" type="Node2D" unique_id=520177350]
 
-[node name="game_manager" type="Node" parent="." unique_id=862210037 node_paths=PackedStringArray("_boardManager", "_pieceManager", "_turnManager", "_endGamePanel", "_rightBattlePanel", "_playerPiecePlacer")]
+[node name="game_manager" type="Node" parent="." unique_id=862210037 node_paths=PackedStringArray("_boardManager", "_pieceManager", "_turnManager", "_endGamePanel", "_topBattlePanel", "_rightBattlePanel", "_playerPiecePlacer")]
 script = ExtResource("1_dp3eg")
 _boardManager = NodePath("../board_manager")
 _pieceManager = NodePath("../piece_manager")
 _turnManager = NodePath("../turn_manager")
 _endGamePanel = NodePath("../end_game_panel")
+_topBattlePanel = NodePath("../top_battle_panel")
 _rightBattlePanel = NodePath("../right_battle_panel")
 _playerPiecePlacer = NodePath("../player_piece_placer")
 
@@ -77,6 +79,10 @@ visible = false
 
 [node name="promotion_panel" parent="." unique_id=112116395 instance=ExtResource("22_pm3ni")]
 visible = false
+
+[node name="top_battle_panel" parent="." unique_id=1814951949 node_paths=PackedStringArray("_turnManager") instance=ExtResource("23_og1vs")]
+visible = false
+_turnManager = NodePath("../turn_manager")
 
 [node name="right_battle_panel" parent="." unique_id=963153851 node_paths=PackedStringArray("_turnManager") instance=ExtResource("24_y6deb")]
 visible = false

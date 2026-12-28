@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bv5ow4pv1j6e" path="res://scripts/PromotionPanel.cs" id="1_ove7m"]
 
-[node name="promotion_panel" type="CanvasLayer" unique_id=2103336476 node_paths=PackedStringArray("CanvasLayer", "_promotionsContainer", "_queenButton", "_rookButton", "_bishopButton", "_knightButton")]
+[node name="promotion_panel" type="CanvasLayer" unique_id=2103336476 node_paths=PackedStringArray("_promotionsContainer", "_queenButton", "_rookButton", "_bishopButton", "_knightButton")]
 script = ExtResource("1_ove7m")
-CanvasLayer = NodePath("")
 _promotionsContainer = NodePath("VBoxContainer/vc_promotions")
 _queenButton = NodePath("VBoxContainer/vc_promotions/queen_btn")
 _rookButton = NodePath("VBoxContainer/vc_promotions/rook_btn")
@@ -12,9 +11,9 @@ _bishopButton = NodePath("VBoxContainer/vc_promotions/bishop_btn")
 _knightButton = NodePath("VBoxContainer/vc_promotions/knight_btn")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1116147635]
-offset_left = 499.0
+offset_left = 487.0
 offset_top = 1.0
-offset_right = 643.0
+offset_right = 631.0
 offset_bottom = 357.0
 
 [node name="title" type="Label" parent="VBoxContainer" unique_id=1059546709]

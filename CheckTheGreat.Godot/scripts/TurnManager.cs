@@ -29,6 +29,7 @@ public partial class TurnManager : Node2D
     private List<MoveDto>? _pendingPromotion;
 
     [Signal] public delegate void PieceSelectedEventHandler(Piece piece);
+    [Signal] public delegate void TurnAdvancedEventHandler(Turn turn);
     
     public override void _Ready()
     {
@@ -160,6 +161,8 @@ public partial class TurnManager : Node2D
                 GD.PrintErr($"Yo bro, this is weird.. Turn: {Turn.ToString()}");
                 break;
         }
+        
+        EmitSignalTurnAdvanced(Turn);
     }
 
     private async void PlayCpuTurn()

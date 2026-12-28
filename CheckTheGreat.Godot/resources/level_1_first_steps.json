@@ -1,0 +1,21 @@
+﻿{
+  "name": "First Steps",
+  "board_rows": 6,
+  "board_columns": 5,
+  "empty_tiles": [],
+  "starting_tiles": ["1,2", "2,2", "3,2", "4,2", "5,2", "1,1", "2,1", "3,1", "4,1", "5,1"],
+  "friendlies": [
+    {"piece_type": "King"},
+    {"piece_type": "Pawn"},
+    {"piece_type": "Pawn"},
+    {"piece_type": "Pawn"},
+    {"piece_type": "Pawn"},
+    {"piece_type": "Pawn"}
+  ],
+  "enemies": [
+    {"piece_type": "King", "starting_position": "3,6"},
+    {"piece_type": "Pawn", "starting_position": "2,5"},
+    {"piece_type": "Pawn", "starting_position": "3,5"},
+    {"piece_type": "Pawn", "starting_position": "4,5"}
+  ]
+}
